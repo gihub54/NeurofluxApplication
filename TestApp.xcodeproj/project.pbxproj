@@ -1,0 +1,945 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		CD48D68B2EB0AC5000598ED6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CD5321212EAFC50C008BFE89 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CD48D67D2EB0AC4E00598ED6;
+			remoteInfo = "TestApp iOS";
+		};
+		CD48D6952EB0AC5100598ED6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CD5321212EAFC50C008BFE89 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CD48D67D2EB0AC4E00598ED6;
+			remoteInfo = "TestApp iOS";
+		};
+		CD5321382EAFC50E008BFE89 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CD5321212EAFC50C008BFE89 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CD5321282EAFC50C008BFE89;
+			remoteInfo = NeuroFlux;
+		};
+		CD5321422EAFC50E008BFE89 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CD5321212EAFC50C008BFE89 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CD5321282EAFC50C008BFE89;
+			remoteInfo = NeuroFlux;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		CD48D67E2EB0AC4E00598ED6 /* TestApp iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "TestApp iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CD48D68A2EB0AC5000598ED6 /* TestApp iOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "TestApp iOSTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CD48D6942EB0AC5100598ED6 /* TestApp iOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "TestApp iOSUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CD5321292EAFC50C008BFE89 /* NeuroFlux.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NeuroFlux.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CD5321372EAFC50E008BFE89 /* NeuroFluxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NeuroFluxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CD5321412EAFC50E008BFE89 /* NeuroFluxUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NeuroFluxUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		CD48D67F2EB0AC4E00598ED6 /* TestApp iOS */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "TestApp iOS";
+			sourceTree = "<group>";
+		};
+		CD48D68D2EB0AC5000598ED6 /* TestApp iOSTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "TestApp iOSTests";
+			sourceTree = "<group>";
+		};
+		CD48D6972EB0AC5100598ED6 /* TestApp iOSUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "TestApp iOSUITests";
+			sourceTree = "<group>";
+		};
+		CD53212B2EAFC50C008BFE89 /* TestApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TestApp;
+			sourceTree = "<group>";
+		};
+		CD53213A2EAFC50E008BFE89 /* TestAppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TestAppTests;
+			sourceTree = "<group>";
+		};
+		CD5321442EAFC50E008BFE89 /* TestAppUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TestAppUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CD48D67B2EB0AC4E00598ED6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD48D6872EB0AC5000598ED6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD48D6912EB0AC5100598ED6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD5321262EAFC50C008BFE89 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD5321342EAFC50E008BFE89 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD53213E2EAFC50E008BFE89 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		CD5321202EAFC50C008BFE89 = {
+			isa = PBXGroup;
+			children = (
+				CD53212B2EAFC50C008BFE89 /* TestApp */,
+				CD53213A2EAFC50E008BFE89 /* TestAppTests */,
+				CD5321442EAFC50E008BFE89 /* TestAppUITests */,
+				CD48D67F2EB0AC4E00598ED6 /* TestApp iOS */,
+				CD48D68D2EB0AC5000598ED6 /* TestApp iOSTests */,
+				CD48D6972EB0AC5100598ED6 /* TestApp iOSUITests */,
+				CD53212A2EAFC50C008BFE89 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CD53212A2EAFC50C008BFE89 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				CD5321292EAFC50C008BFE89 /* NeuroFlux.app */,
+				CD5321372EAFC50E008BFE89 /* NeuroFluxTests.xctest */,
+				CD5321412EAFC50E008BFE89 /* NeuroFluxUITests.xctest */,
+				CD48D67E2EB0AC4E00598ED6 /* TestApp iOS.app */,
+				CD48D68A2EB0AC5000598ED6 /* TestApp iOSTests.xctest */,
+				CD48D6942EB0AC5100598ED6 /* TestApp iOSUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CD48D67D2EB0AC4E00598ED6 /* TestApp iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CD48D69C2EB0AC5100598ED6 /* Build configuration list for PBXNativeTarget "TestApp iOS" */;
+			buildPhases = (
+				CD48D67A2EB0AC4E00598ED6 /* Sources */,
+				CD48D67B2EB0AC4E00598ED6 /* Frameworks */,
+				CD48D67C2EB0AC4E00598ED6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				CD48D67F2EB0AC4E00598ED6 /* TestApp iOS */,
+			);
+			name = "TestApp iOS";
+			packageProductDependencies = (
+			);
+			productName = "TestApp iOS";
+			productReference = CD48D67E2EB0AC4E00598ED6 /* TestApp iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CD48D6892EB0AC5000598ED6 /* TestApp iOSTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CD48D69F2EB0AC5100598ED6 /* Build configuration list for PBXNativeTarget "TestApp iOSTests" */;
+			buildPhases = (
+				CD48D6862EB0AC5000598ED6 /* Sources */,
+				CD48D6872EB0AC5000598ED6 /* Frameworks */,
+				CD48D6882EB0AC5000598ED6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CD48D68C2EB0AC5000598ED6 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				CD48D68D2EB0AC5000598ED6 /* TestApp iOSTests */,
+			);
+			name = "TestApp iOSTests";
+			packageProductDependencies = (
+			);
+			productName = "TestApp iOSTests";
+			productReference = CD48D68A2EB0AC5000598ED6 /* TestApp iOSTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		CD48D6932EB0AC5100598ED6 /* TestApp iOSUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CD48D6A22EB0AC5100598ED6 /* Build configuration list for PBXNativeTarget "TestApp iOSUITests" */;
+			buildPhases = (
+				CD48D6902EB0AC5100598ED6 /* Sources */,
+				CD48D6912EB0AC5100598ED6 /* Frameworks */,
+				CD48D6922EB0AC5100598ED6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CD48D6962EB0AC5100598ED6 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				CD48D6972EB0AC5100598ED6 /* TestApp iOSUITests */,
+			);
+			name = "TestApp iOSUITests";
+			packageProductDependencies = (
+			);
+			productName = "TestApp iOSUITests";
+			productReference = CD48D6942EB0AC5100598ED6 /* TestApp iOSUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		CD5321282EAFC50C008BFE89 /* NeuroFlux */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CD53214B2EAFC50E008BFE89 /* Build configuration list for PBXNativeTarget "NeuroFlux" */;
+			buildPhases = (
+				CD5321252EAFC50C008BFE89 /* Sources */,
+				CD5321262EAFC50C008BFE89 /* Frameworks */,
+				CD5321272EAFC50C008BFE89 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				CD53212B2EAFC50C008BFE89 /* TestApp */,
+			);
+			name = NeuroFlux;
+			packageProductDependencies = (
+			);
+			productName = NeuroFlux;
+			productReference = CD5321292EAFC50C008BFE89 /* NeuroFlux.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CD5321362EAFC50E008BFE89 /* NeuroFluxTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CD53214E2EAFC50E008BFE89 /* Build configuration list for PBXNativeTarget "NeuroFluxTests" */;
+			buildPhases = (
+				CD5321332EAFC50E008BFE89 /* Sources */,
+				CD5321342EAFC50E008BFE89 /* Frameworks */,
+				CD5321352EAFC50E008BFE89 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CD5321392EAFC50E008BFE89 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				CD53213A2EAFC50E008BFE89 /* TestAppTests */,
+			);
+			name = NeuroFluxTests;
+			packageProductDependencies = (
+			);
+			productName = NeuroFluxTests;
+			productReference = CD5321372EAFC50E008BFE89 /* NeuroFluxTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		CD5321402EAFC50E008BFE89 /* NeuroFluxUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CD5321512EAFC50E008BFE89 /* Build configuration list for PBXNativeTarget "NeuroFluxUITests" */;
+			buildPhases = (
+				CD53213D2EAFC50E008BFE89 /* Sources */,
+				CD53213E2EAFC50E008BFE89 /* Frameworks */,
+				CD53213F2EAFC50E008BFE89 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CD5321432EAFC50E008BFE89 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				CD5321442EAFC50E008BFE89 /* TestAppUITests */,
+			);
+			name = NeuroFluxUITests;
+			packageProductDependencies = (
+			);
+			productName = NeuroFluxUITests;
+			productReference = CD5321412EAFC50E008BFE89 /* NeuroFluxUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CD5321212EAFC50C008BFE89 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 1640;
+				TargetAttributes = {
+					CD48D67D2EB0AC4E00598ED6 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					CD48D6892EB0AC5000598ED6 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = CD48D67D2EB0AC4E00598ED6;
+					};
+					CD48D6932EB0AC5100598ED6 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = CD48D67D2EB0AC4E00598ED6;
+					};
+					CD5321282EAFC50C008BFE89 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					CD5321362EAFC50E008BFE89 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = CD5321282EAFC50C008BFE89;
+					};
+					CD5321402EAFC50E008BFE89 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = CD5321282EAFC50C008BFE89;
+					};
+				};
+			};
+			buildConfigurationList = CD5321242EAFC50C008BFE89 /* Build configuration list for PBXProject "TestApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CD5321202EAFC50C008BFE89;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CD53212A2EAFC50C008BFE89 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CD5321282EAFC50C008BFE89 /* NeuroFlux */,
+				CD5321362EAFC50E008BFE89 /* NeuroFluxTests */,
+				CD5321402EAFC50E008BFE89 /* NeuroFluxUITests */,
+				CD48D67D2EB0AC4E00598ED6 /* TestApp iOS */,
+				CD48D6892EB0AC5000598ED6 /* TestApp iOSTests */,
+				CD48D6932EB0AC5100598ED6 /* TestApp iOSUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CD48D67C2EB0AC4E00598ED6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD48D6882EB0AC5000598ED6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD48D6922EB0AC5100598ED6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD5321272EAFC50C008BFE89 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD5321352EAFC50E008BFE89 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD53213F2EAFC50E008BFE89 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CD48D67A2EB0AC4E00598ED6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD48D6862EB0AC5000598ED6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD48D6902EB0AC5100598ED6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD5321252EAFC50C008BFE89 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD5321332EAFC50E008BFE89 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD53213D2EAFC50E008BFE89 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CD48D68C2EB0AC5000598ED6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CD48D67D2EB0AC4E00598ED6 /* TestApp iOS */;
+			targetProxy = CD48D68B2EB0AC5000598ED6 /* PBXContainerItemProxy */;
+		};
+		CD48D6962EB0AC5100598ED6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CD48D67D2EB0AC4E00598ED6 /* TestApp iOS */;
+			targetProxy = CD48D6952EB0AC5100598ED6 /* PBXContainerItemProxy */;
+		};
+		CD5321392EAFC50E008BFE89 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CD5321282EAFC50C008BFE89 /* NeuroFlux */;
+			targetProxy = CD5321382EAFC50E008BFE89 /* PBXContainerItemProxy */;
+		};
+		CD5321432EAFC50E008BFE89 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CD5321282EAFC50C008BFE89 /* NeuroFlux */;
+			targetProxy = CD5321422EAFC50E008BFE89 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		CD48D69D2EB0AC5100598ED6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "TestApp-iOS-Info.plist";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CD48D69E2EB0AC5100598ED6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "TestApp-iOS-Info.plist";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		CD48D6A02EB0AC5100598ED6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux.iostests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TestApp iOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TestApp iOS";
+			};
+			name = Debug;
+		};
+		CD48D6A12EB0AC5100598ED6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux.iostests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TestApp iOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TestApp iOS";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		CD48D6A32EB0AC5100598ED6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux.iosuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "TestApp iOS";
+			};
+			name = Debug;
+		};
+		CD48D6A42EB0AC5100598ED6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux.iosuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "TestApp iOS";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		CD5321492EAFC50E008BFE89 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		CD53214A2EAFC50E008BFE89 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		CD53214C2EAFC50E008BFE89 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TestApp/TestApp.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 2.5;
+			};
+			name = Debug;
+		};
+		CD53214D2EAFC50E008BFE89 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TestApp/TestApp.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 2.5;
+			};
+			name = Release;
+		};
+		CD53214F2EAFC50E008BFE89 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NeuroFlux.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NeuroFlux";
+				XROS_DEPLOYMENT_TARGET = 2.5;
+			};
+			name = Debug;
+		};
+		CD5321502EAFC50E008BFE89 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NeuroFlux.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NeuroFlux";
+				XROS_DEPLOYMENT_TARGET = 2.5;
+			};
+			name = Release;
+		};
+		CD5321522EAFC50E008BFE89 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_TARGET_NAME = NeuroFlux;
+				XROS_DEPLOYMENT_TARGET = 2.5;
+			};
+			name = Debug;
+		};
+		CD5321532EAFC50E008BFE89 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neuroflux.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_TARGET_NAME = NeuroFlux;
+				XROS_DEPLOYMENT_TARGET = 2.5;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CD48D69C2EB0AC5100598ED6 /* Build configuration list for PBXNativeTarget "TestApp iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD48D69D2EB0AC5100598ED6 /* Debug */,
+				CD48D69E2EB0AC5100598ED6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CD48D69F2EB0AC5100598ED6 /* Build configuration list for PBXNativeTarget "TestApp iOSTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD48D6A02EB0AC5100598ED6 /* Debug */,
+				CD48D6A12EB0AC5100598ED6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CD48D6A22EB0AC5100598ED6 /* Build configuration list for PBXNativeTarget "TestApp iOSUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD48D6A32EB0AC5100598ED6 /* Debug */,
+				CD48D6A42EB0AC5100598ED6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CD5321242EAFC50C008BFE89 /* Build configuration list for PBXProject "TestApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD5321492EAFC50E008BFE89 /* Debug */,
+				CD53214A2EAFC50E008BFE89 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CD53214B2EAFC50E008BFE89 /* Build configuration list for PBXNativeTarget "NeuroFlux" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD53214C2EAFC50E008BFE89 /* Debug */,
+				CD53214D2EAFC50E008BFE89 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CD53214E2EAFC50E008BFE89 /* Build configuration list for PBXNativeTarget "NeuroFluxTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD53214F2EAFC50E008BFE89 /* Debug */,
+				CD5321502EAFC50E008BFE89 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CD5321512EAFC50E008BFE89 /* Build configuration list for PBXNativeTarget "NeuroFluxUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD5321522EAFC50E008BFE89 /* Debug */,
+				CD5321532EAFC50E008BFE89 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = CD5321212EAFC50C008BFE89 /* Project object */;
+}
