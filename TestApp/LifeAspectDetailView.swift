@@ -247,7 +247,7 @@ struct LifeAspectDetailView: View {
         Task {
             if let result = await viewModel.requestNextSuggestionsBatch(aspectId: aspect.id) {
                 await MainActor.run {
-                    viewModel.replaceSuggestionsForAspect(aspectId: aspect.id, with: result.steps)
+                    viewModel.replaceSuggestionsForAspect(aspectId: aspect.id, with: result.tips)
                 }
             }
         }
@@ -284,25 +284,43 @@ struct SimpleSuggestionRow: View {
     let suggestion: SuggestionWithFeedback
     let color: Color
     
+    private var isSwedish: Bool {
+        (UserDefaults.standard.string(forKey: "app_language") ?? "sv") == "sv"
+    }
+    
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(color.opacity(0.2))
-                    .frame(width: 32, height: 32)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 12) {
+                ZStack {
+                    Circle()
+                        .fill(color.opacity(0.2))
+                        .frame(width: 32, height: 32)
+                    
+                    Text("\(number)")
+                        .font(.caption)
+                        .fontWeight(.bold)
+                        .foregroundColor(color)
+                }
                 
-                Text("\(number)")
-                    .font(.caption)
-                    .fontWeight(.bold)
-                    .foregroundColor(color)
+                Text(suggestion.text)
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                
+                Spacer(minLength: 0)
             }
             
-            Text(suggestion.text)
-                .font(.body)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-            
-            Spacer(minLength: 0)
+            if let sourceId = suggestion.sourceId, let source = HealthTipBank.source(byId: sourceId) {
+                Link(destination: source.url) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "link")
+                            .font(.caption2)
+                        Text(isSwedish ? "Källa: \(source.title(isSwedish: true))" : "Source: \(source.title(isSwedish: false))")
+                            .font(.caption)
+                    }
+                    .foregroundStyle(color.opacity(0.9))
+                }
+            }
         }
         .padding()
         .background(color.opacity(0.05))

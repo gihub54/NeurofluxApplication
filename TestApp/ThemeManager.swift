@@ -119,6 +119,13 @@ struct AppTheme: Identifiable, Equatable {
     static func theme(withId id: String) -> AppTheme {
         allThemes.first { $0.id == id } ?? .system
     }
+
+    var uiBackgroundColor: UIColor {
+        if let backgroundColor {
+            return UIColor(backgroundColor)
+        }
+        return UIColor.systemBackground
+    }
 }
 
 // MARK: - Theme Manager
@@ -157,10 +164,10 @@ extension EnvironmentValues {
 // MARK: - Theme View Modifier (no global tint – accent applied only where needed)
 struct ThemedViewModifier: ViewModifier {
     let theme: AppTheme
-    
+
     func body(content: Content) -> some View {
         content
-            .background(theme.backgroundColor ?? Color.clear)
+            .background(theme.backgroundColor ?? Color(uiColor: .systemBackground))
             .environment(\.appTheme, theme)
     }
 }

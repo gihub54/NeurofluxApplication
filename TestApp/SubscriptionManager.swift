@@ -48,11 +48,41 @@ struct DailyUsage: Codable {
     var date: String // YYYY-MM-DD format
     var chatMessagesSent: Int
     var analysesPerformed: Int
-    
+    /// Wall-clock time when the current usage period started (anti clock-skew).
+    var periodStartWallTime: TimeInterval?
+    /// System uptime when the current usage period started (anti clock-skew).
+    var periodStartUptime: TimeInterval?
+
     static var today: String {
         let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone.current
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter.string(from: Date())
+    }
+
+    static func fresh() -> DailyUsage {
+        DailyUsage(
+            date: today,
+            chatMessagesSent: 0,
+            analysesPerformed: 0,
+            periodStartWallTime: Date().timeIntervalSince1970,
+            periodStartUptime: ProcessInfo.processInfo.systemUptime
+        )
+    }
+
+    mutating func ensurePeriodMarkers() -> Bool {
+        var didChange = false
+        if periodStartWallTime == nil {
+            periodStartWallTime = Date().timeIntervalSince1970
+            didChange = true
+        }
+        if periodStartUptime == nil {
+            periodStartUptime = ProcessInfo.processInfo.systemUptime
+            didChange = true
+        }
+        return didChange
     }
 }
 
@@ -67,6 +97,11 @@ final class SubscriptionManager: ObservableObject {
     private let tierKey = "subscription_tier"
     private let usageKey = "daily_usage"
     private let lastAnalysisKey = "last_analysis_date"
+    
+    /// Minimum real elapsed wall time before a calendar-day reset is accepted after reboot.
+    private let minimumElapsedAfterReboot: TimeInterval = 6 * 3600
+    /// If wall clock advanced this much more than uptime, treat as forward clock skew.
+    private let forwardClockSkewTolerance: TimeInterval = 2 * 3600
     
     // Product ID for premium subscription (you'll create this in App Store Connect)
     private let premiumProductID = "com.neuroflux.premium.monthly"
@@ -83,16 +118,12 @@ final class SubscriptionManager: ObservableObject {
         // Load or create daily usage
         if let data = UserDefaults.standard.data(forKey: usageKey),
            let usage = try? JSONDecoder().decode(DailyUsage.self, from: data) {
-            // Check if usage is from today
-            if usage.date == DailyUsage.today {
-                self.dailyUsage = usage
-            } else {
-                // New day, reset usage
-                self.dailyUsage = DailyUsage(date: DailyUsage.today, chatMessagesSent: 0, analysesPerformed: 0)
-            }
+            self.dailyUsage = usage
         } else {
-            self.dailyUsage = DailyUsage(date: DailyUsage.today, chatMessagesSent: 0, analysesPerformed: 0)
+            self.dailyUsage = DailyUsage.fresh()
         }
+
+        reconcileUsagePeriodIfNeeded()
     }
     
     // MARK: - Subscription Management
@@ -191,15 +222,24 @@ final class SubscriptionManager: ObservableObject {
     // MARK: - Usage Tracking
     
     func canSendChatMessage() -> Bool {
+        // Reconcile only when the calendar day may have changed — never on every same-day read.
+        if dailyUsage.date != DailyUsage.today {
+            reconcileUsagePeriodIfNeeded()
+        }
         return dailyUsage.chatMessagesSent < currentTier.dailyChatLimit
     }
     
     func recordChatMessage() {
-        dailyUsage.chatMessagesSent += 1
+        reconcileUsagePeriodIfNeeded()
+        var updated = dailyUsage
+        updated.chatMessagesSent += 1
+        updated.ensurePeriodMarkers()
+        dailyUsage = updated
         saveUsage()
     }
     
     func canPerformAnalysis() -> (can: Bool, reason: String?) {
+        reconcileUsagePeriodIfNeeded()
         if currentTier.canAnalyzeMultipleTimes {
             return (true, nil)
         }
@@ -214,7 +254,11 @@ final class SubscriptionManager: ObservableObject {
     }
     
     func recordAnalysis() {
-        dailyUsage.analysesPerformed += 1
+        reconcileUsagePeriodIfNeeded()
+        var updated = dailyUsage
+        updated.analysesPerformed += 1
+        updated.ensurePeriodMarkers()
+        dailyUsage = updated
         UserDefaults.standard.set(DailyUsage.today, forKey: lastAnalysisKey)
         saveUsage()
     }
@@ -223,8 +267,71 @@ final class SubscriptionManager: ObservableObject {
         return currentTier.availableSounds.contains(soundId)
     }
     
+    /// Safe to call from SwiftUI view bodies — no published-state mutation.
     func remainingChatMessages() -> Int {
-        return max(0, currentTier.dailyChatLimit - dailyUsage.chatMessagesSent)
+        max(0, currentTier.dailyChatLimit - dailyUsage.chatMessagesSent)
+    }
+    
+    // MARK: - Day / clock-skew reconciliation
+
+    /// Resets daily limits only on a legitimate calendar-day change.
+    /// Blocks the common “set clock forward → free messages → set clock back” exploit.
+    /// Only writes `@Published dailyUsage` when something actually changes (avoids view update loops).
+    private func reconcileUsagePeriodIfNeeded() {
+        var updated = dailyUsage
+        let markersAdded = updated.ensurePeriodMarkers()
+        let today = DailyUsage.today
+        var didChange = markersAdded
+
+        defer {
+            if didChange {
+                dailyUsage = updated
+                saveUsage()
+            }
+        }
+
+        if updated.date == today {
+            return
+        }
+
+        // Clock rolled backwards: keep counts so limits can't be refreshed by rewinding time.
+        if updated.date > today {
+            updated.date = today
+            didChange = true
+            return
+        }
+
+        // Calendar day moved forward — verify it wasn't just a manual clock jump.
+        let wallNow = Date().timeIntervalSince1970
+        let uptimeNow = ProcessInfo.processInfo.systemUptime
+        let wallStart = updated.periodStartWallTime ?? wallNow
+        let uptimeStart = updated.periodStartUptime ?? uptimeNow
+
+        let wallElapsed = wallNow - wallStart
+        let uptimeElapsed = uptimeNow - uptimeStart
+
+        if uptimeElapsed >= 0 {
+            let forwardSkew = wallElapsed - uptimeElapsed
+            if forwardSkew > forwardClockSkewTolerance {
+                // Device clock jumped ahead relative to real uptime — do not reset.
+                updated.date = today
+                didChange = true
+                return
+            }
+            // Legitimate overnight / new day while device stayed up.
+            updated = DailyUsage.fresh()
+            didChange = true
+            return
+        }
+
+        // Device rebooted since period start — uptime can't validate skew.
+        // Allow reset only if a meaningful amount of wall time has also passed.
+        if wallElapsed >= minimumElapsedAfterReboot {
+            updated = DailyUsage.fresh()
+        } else {
+            updated.date = today
+        }
+        didChange = true
     }
     
     // MARK: - Persistence
@@ -247,7 +354,7 @@ final class SubscriptionManager: ObservableObject {
     }
     
     func resetDailyUsage() {
-        dailyUsage = DailyUsage(date: DailyUsage.today, chatMessagesSent: 0, analysesPerformed: 0)
+        dailyUsage = DailyUsage.fresh()
         saveUsage()
     }
 }

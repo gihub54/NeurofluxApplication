@@ -110,14 +110,6 @@ struct PaywallView: View {
                         )
                         
                         FeatureRow(
-                            icon: "calendar",
-                            title: L10n.calendarAnalysis(),
-                            freeValue: L10n.calendarAnalysisFree(),
-                            premiumValue: L10n.calendarAnalysisPremium(),
-                            isPremium: true
-                        )
-                        
-                        FeatureRow(
                             icon: "arrow.clockwise",
                             title: L10n.reanalyze(),
                             freeValue: L10n.reanalyzeFree(),
@@ -165,7 +157,22 @@ struct PaywallView: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
-                        .padding(.bottom, 32)
+
+                    // Required: links to Privacy Policy and Terms of Use (EULA)
+                    HStack(spacing: 16) {
+                        Link(destination: URL(string: "https://gihub54.github.io/neuroflux-privacy/")!) {
+                            Text(L10n.privacyPolicy())
+                                .font(.caption)
+                        }
+                        Text("•")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Link(destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) {
+                            Text(L10n.termsOfUse())
+                                .font(.caption)
+                        }
+                    }
+                    .padding(.bottom, 32)
                 }
             }
             .navigationBarTitleDisplayMode(.inline)

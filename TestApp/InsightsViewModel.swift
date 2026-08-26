@@ -16,6 +16,18 @@ struct ActionableTip: Identifiable {
     let color: Color
 }
 
+struct ActionStepWithSource: Identifiable, Codable {
+    let id: UUID
+    let text: String
+    let sourceId: String?
+    
+    init(id: UUID = UUID(), text: String, sourceId: String? = nil) {
+        self.id = id
+        self.text = text
+        self.sourceId = sourceId
+    }
+}
+
 struct LifeBlockAdjustment: Identifiable {
     let id = UUID()
     let aspectId: UUID
@@ -24,15 +36,36 @@ struct LifeBlockAdjustment: Identifiable {
     let currentScore: Double
     let suggestedScore: Double
     let whyThisChange: String
-    let actionSteps: [String]
+    let actionSteps: [ActionStepWithSource]
     var isApplied: Bool = false
 }
 
 struct NextSuggestionsBatch: Codable {
-    let actionSteps: [String]
+    let actionSteps: [ActionStepWithSource]
     let whyThisChange: String
     let suggestedScore: Double
     let availableAt: Date
+    
+    init(actionSteps: [ActionStepWithSource], whyThisChange: String, suggestedScore: Double, availableAt: Date) {
+        self.actionSteps = actionSteps
+        self.whyThisChange = whyThisChange
+        self.suggestedScore = suggestedScore
+        self.availableAt = availableAt
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        whyThisChange = try container.decode(String.self, forKey: .whyThisChange)
+        suggestedScore = try container.decode(Double.self, forKey: .suggestedScore)
+        availableAt = try container.decode(Date.self, forKey: .availableAt)
+        if let steps = try? container.decode([ActionStepWithSource].self, forKey: .actionSteps) {
+            actionSteps = steps
+        } else if let strings = try? container.decode([String].self, forKey: .actionSteps) {
+            actionSteps = strings.map { ActionStepWithSource(text: $0, sourceId: nil) }
+        } else {
+            actionSteps = []
+        }
+    }
 }
 
 private let COOLDOWN_HOURS = 24.0
@@ -120,8 +153,8 @@ final class InsightsViewModel: ObservableObject {
                 actionableTips = defaultActionableTips()
             }
         } else {
-            stressInsights = defaultStressInsights()
-            actionableTips = defaultActionableTips()
+            stressInsights = []
+            actionableTips = []
         }
         
         generateLifeBlockAdjustments()
@@ -178,9 +211,11 @@ final class InsightsViewModel: ObservableObject {
                 continue
             }
             
-            let steps: [String] = aspect.suggestions.isEmpty
+            let steps: [ActionStepWithSource] = aspect.suggestions.isEmpty
                 ? generateActionSteps(for: aspect)
-                : Array(aspect.suggestions.prefix(5)).map(\.text)
+                : Array(aspect.suggestions.prefix(5)).map { s in
+                    ActionStepWithSource(text: s.text, sourceId: s.sourceId)
+                }
             let suggestedImprovement = min(aspect.score + 2.0, 10.0)
             
             let whyText = generateWhyThisChange(for: aspect)
@@ -335,68 +370,10 @@ final class InsightsViewModel: ObservableObject {
         ]
     }
     
-    private func generateActionSteps(for aspect: LifeAspect) -> [String] {
-        switch aspect.category {
-        case .socialInteraction:
-            return [
-                "Reach out to one friend or family member daily",
-                "Join an online community or local group",
-                "Schedule regular social check-ins"
-            ]
-        case .hobbiesActivities:
-            return [
-                "Dedicate 15 minutes daily to a hobby",
-                "Try one new activity this week",
-                "Set aside time without pressure or goals"
-            ]
-        case .routine:
-            return [
-                "Set a consistent wake-up and bedtime",
-                "Create a morning routine checklist",
-                "Schedule meal times at regular intervals"
-            ]
-        case .healthNutrition:
-            return [
-                "Plan one healthy meal this week",
-                "Keep healthy snacks accessible",
-                "Drink water at regular intervals"
-            ]
-        case .education:
-            return [
-                "Read for 10-15 minutes daily",
-                "Take an online course on a topic of interest",
-                "Listen to educational podcasts"
-            ]
-        case .physicalActivity:
-            return [
-                "Take a 10-minute walk daily",
-                "Try gentle stretching in the morning",
-                "Set achievable weekly activity goals"
-            ]
-        case .creativeOutlet:
-            return [
-                "Spend 15 minutes on a creative project",
-                "Try journaling or drawing",
-                "Explore a new creative medium"
-            ]
-        case .basicSelfCare:
-            return [
-                "Set daily reminders for hygiene tasks",
-                "Create a bedtime routine",
-                "Prepare simple, regular meals"
-            ]
-        case .futurePlanning:
-            return [
-                "Write down one short-term goal",
-                "Break long-term goals into small steps",
-                "Review and adjust goals weekly"
-            ]
-        case .livingSpace:
-            return [
-                "Declutter one area of your space",
-                "Add plants or improve lighting",
-                "Organize one room at a time"
-            ]
+    private func generateActionSteps(for aspect: LifeAspect) -> [ActionStepWithSource] {
+        let tips = HealthTipBank.randomTips(for: aspect.category, count: 3, excludingTipIds: [], isSwedish: isSwedish)
+        return tips.map { tip in
+            ActionStepWithSource(text: tip.text(isSwedish: isSwedish), sourceId: tip.sourceId)
         }
     }
     
@@ -419,8 +396,11 @@ final class InsightsViewModel: ObservableObject {
     private func requestAndStoreNextBatch(aspectId: UUID, currentScore: Double, category: LifeAspect.Category) async {
         guard let result = await mentalHealthVM.requestNextSuggestionsBatch(aspectId: aspectId) else { return }
         let availableAt = Date().addingTimeInterval(COOLDOWN_HOURS * 3600)
+        let steps = result.tips.map { tip in
+            ActionStepWithSource(text: tip.text(isSwedish: isSwedish), sourceId: tip.sourceId)
+        }
         let batch = NextSuggestionsBatch(
-            actionSteps: result.steps,
+            actionSteps: steps,
             whyThisChange: result.whyThisChange,
             suggestedScore: result.suggestedScore,
             availableAt: availableAt

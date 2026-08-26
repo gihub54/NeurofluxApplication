@@ -8,6 +8,8 @@ struct CalendarAddDateItem: Identifiable {
 struct CalendarView: View {
     @ObservedObject var viewModel: CalendarViewModel
     @Binding var initialDate: Date?
+    var showsCloseButton: Bool = true
+    var onOpenMoreMenu: (() -> Void)?
     @State private var selectedDate: Date?
     @State private var addEventForDate: CalendarAddDateItem?
     @State private var editingEvent: CalendarEvent?
@@ -18,50 +20,53 @@ struct CalendarView: View {
         theme.backgroundColor ?? Color(uiColor: .systemBackground)
     }
     
-    init(viewModel: CalendarViewModel? = nil, initialDate: Binding<Date?> = .constant(nil)) {
+    init(viewModel: CalendarViewModel? = nil, initialDate: Binding<Date?> = .constant(nil), showsCloseButton: Bool = true, onOpenMoreMenu: (() -> Void)? = nil) {
         if let vm = viewModel {
             self.viewModel = vm
         } else {
             self.viewModel = CalendarViewModel()
         }
         self._initialDate = initialDate
+        self.showsCloseButton = showsCloseButton
+        self.onOpenMoreMenu = onOpenMoreMenu
     }
     
     var body: some View {
-        NavigationView {
-            Group {
-                if let selectedDate = selectedDate {
-                    WeekDetailView(
-                        viewModel: viewModel,
-                        selectedDate: selectedDate,
-                        onBack: { self.selectedDate = nil },
-                        onAddEvent: { date in
-                            addEventForDate = CalendarAddDateItem(date: date)
-                        },
-                        onEditEvent: { event in
-                            editingEvent = event
-                        }
-                    )
-                } else {
-                    MonthGridView(
-                        viewModel: viewModel,
-                        onDateSelected: { date in
-                            selectedDate = date
-                        }
-                    )
-                }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(screenBackground)
-            .tint(theme.accentColor ?? .blue)
-            .navigationTitle(selectedDate == nil ? L10n.calendar() : "")
-            .onAppear {
-                if let date = initialDate {
-                    selectedDate = date
-                    initialDate = nil
-                }
+        Group {
+            if let selectedDate = selectedDate {
+                WeekDetailView(
+                    viewModel: viewModel,
+                    selectedDate: selectedDate,
+                    onBack: { self.selectedDate = nil },
+                    onAddEvent: { date in
+                        addEventForDate = CalendarAddDateItem(date: date)
+                    },
+                    onEditEvent: { event in
+                        editingEvent = event
+                    }
+                )
+            } else {
+                MonthGridView(
+                    viewModel: viewModel,
+                    onDateSelected: { date in
+                        selectedDate = date
+                    }
+                )
             }
-            .toolbar {
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(screenBackground)
+        .tint(theme.accentColor ?? .blue)
+        .navigationTitle(selectedDate == nil ? L10n.calendar() : "")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            if let date = initialDate {
+                selectedDate = date
+                initialDate = nil
+            }
+        }
+        .toolbar {
+            if showsCloseButton {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(L10n.close()) {
                         withAnimation {
@@ -70,12 +75,17 @@ struct CalendarView: View {
                     }
                 }
             }
-            .sheet(item: $addEventForDate) { item in
-                AddEventView(viewModel: viewModel, preselectedDate: item.date)
+            if let onOpenMoreMenu {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    MoreMenuButton(action: onOpenMoreMenu)
+                }
             }
-            .sheet(item: $editingEvent) { event in
-                AddEventView(viewModel: viewModel, editingEvent: event)
-            }
+        }
+        .sheet(item: $addEventForDate) { item in
+            AddEventView(viewModel: viewModel, preselectedDate: item.date)
+        }
+        .sheet(item: $editingEvent) { event in
+            AddEventView(viewModel: viewModel, editingEvent: event)
         }
     }
 }
@@ -85,53 +95,67 @@ struct MonthGridView: View {
     @ObservedObject var viewModel: CalendarViewModel
     let onDateSelected: (Date) -> Void
     @Environment(\.appTheme) private var theme
-    
+
     @State private var displayedMonths: [Date] = []
-    
+    @State private var didScrollToCurrentMonth = false
+
+    private let calendar = Calendar.current
+
     private var gridBackground: Color {
         theme.backgroundColor ?? Color(uiColor: .systemGroupedBackground)
     }
-    
+
+    private var currentMonthStart: Date {
+        calendar.date(from: calendar.dateComponents([.year, .month], from: Date())) ?? Date()
+    }
+
     var body: some View {
-        ScrollView {
-            VStack(spacing: 32) {
-                ForEach(displayedMonths, id: \.self) { monthStart in
-                    MonthView(
-                        monthStart: monthStart,
-                        viewModel: viewModel,
-                        onDateSelected: onDateSelected
-                    )
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 32) {
+                    ForEach(displayedMonths, id: \.self) { monthStart in
+                        MonthView(
+                            monthStart: monthStart,
+                            viewModel: viewModel,
+                            onDateSelected: onDateSelected
+                        )
+                        .id(monthStart)
+                    }
+                }
+                .padding()
+            }
+            .background(gridBackground)
+            .scrollContentBackground(.hidden)
+            .tabScreenContent(background: gridBackground)
+            .onAppear {
+                generateMonths()
+            }
+            .onChange(of: displayedMonths.count) { _, count in
+                guard count > 0, !didScrollToCurrentMonth else { return }
+                didScrollToCurrentMonth = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        proxy.scrollTo(currentMonthStart, anchor: .top)
+                    }
                 }
             }
-            .padding()
-        }
-        .background(gridBackground)
-        .onAppear {
-            generateMonths()
         }
     }
-    
+
     private func generateMonths() {
-        let calendar = Calendar.current
         let today = Date()
-        
-        let january2026 = calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)) ?? today
-        
+        guard let anchorMonth = calendar.date(
+            from: calendar.dateComponents([.year, .month], from: calendar.date(byAdding: .month, value: -6, to: today)!)
+        ) else { return }
+
         var months: [Date] = []
-        
-        if today < january2026 {
-            return
-        }
-        
-        let monthsBetween = calendar.dateComponents([.month], from: january2026, to: today).month ?? 0
-        
-        for offset in 0...monthsBetween + 24 {
-            if let month = calendar.date(byAdding: .month, value: offset, to: january2026),
+        for offset in 0..<30 {
+            if let month = calendar.date(byAdding: .month, value: offset, to: anchorMonth),
                let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: month)) {
                 months.append(monthStart)
             }
         }
-        
+
         displayedMonths = months
     }
 }
@@ -836,9 +860,10 @@ struct AddEventView: View {
     @State private var eventId: UUID?
     @State private var title: String = ""
     @State private var description: String = ""
-    @State private var startDate: Date
+    @State private var eventDate: Date
+    @State private var startTime: Date
     @State private var hasEndTime: Bool = true
-    @State private var endDate: Date
+    @State private var endTime: Date
     @State private var category: CalendarEvent.EventCategory = .unspecified
     @State private var showingDeleteAlert = false
     
@@ -848,31 +873,31 @@ struct AddEventView: View {
     
     init(viewModel: CalendarViewModel, preselectedDate: Date? = nil, editingEvent: CalendarEvent? = nil) {
         self.viewModel = viewModel
+        let calendar = Calendar.current
         
         if let event = editingEvent {
             self._eventId = State(initialValue: event.id)
             self._title = State(initialValue: event.title)
             self._description = State(initialValue: event.description)
-            self._startDate = State(initialValue: event.startDate)
+            self._eventDate = State(initialValue: calendar.startOfDay(for: event.startDate))
+            self._startTime = State(initialValue: event.startDate)
             self._hasEndTime = State(initialValue: event.hasEndTime)
-            self._endDate = State(initialValue: event.endDate ?? event.startDate.addingTimeInterval(3600))
+            self._endTime = State(initialValue: event.endDate ?? event.startDate.addingTimeInterval(3600))
             self._category = State(initialValue: event.category)
         } else {
-            // If no preselectedDate, round current time to nearest hour
             let initialDate: Date
             if let preselected = preselectedDate {
                 initialDate = preselected
             } else {
                 let now = Date()
-                let calendar = Calendar.current
                 var components = calendar.dateComponents([.year, .month, .day, .hour], from: now)
                 components.minute = 0
                 components.second = 0
                 initialDate = calendar.date(from: components) ?? now
             }
-            
-            self._startDate = State(initialValue: initialDate)
-            self._endDate = State(initialValue: initialDate.addingTimeInterval(3600))
+            self._eventDate = State(initialValue: calendar.startOfDay(for: initialDate))
+            self._startTime = State(initialValue: initialDate)
+            self._endTime = State(initialValue: initialDate.addingTimeInterval(3600))
         }
     }
     
@@ -913,28 +938,21 @@ struct AddEventView: View {
                 }
                 
                 Section {
-                    HStack {
-                        Image(systemName: "calendar")
-                            .foregroundColor(theme.accentColor ?? .blue)
-                        Text(formatDateAndDay(startDate))
-                            .foregroundStyle(.secondary)
-                    }
-                    .listRowBackground(formRowBackground)
-                } header: {
-                    Text(L10n.dateAndTime())
-                }
-                
-                Section {
-                    DatePicker(L10n.start(), selection: $startDate)
+                    DatePicker(L10n.eventDate(), selection: $eventDate, displayedComponents: .date)
+                        .listRowBackground(formRowBackground)
+                    
+                    DatePicker(L10n.start(), selection: $startTime, displayedComponents: .hourAndMinute)
                         .listRowBackground(formRowBackground)
                     
                     Toggle(L10n.hasEndTime(), isOn: $hasEndTime)
                         .listRowBackground(formRowBackground)
                     
                     if hasEndTime {
-                        DatePicker(L10n.end(), selection: $endDate)
+                        DatePicker(L10n.end(), selection: $endTime, displayedComponents: .hourAndMinute)
                             .listRowBackground(formRowBackground)
                     }
+                } header: {
+                    Text(L10n.dateAndTime())
                 }
                 
                 if isEditing {
@@ -966,23 +984,33 @@ struct AddEventView: View {
                 
                 ToolbarItem(placement: .confirmationAction) {
                     Button(isEditing ? L10n.save() : L10n.add()) {
-                        print("\n💾 === SAVING EVENT ===")
-                        print("   Title: '\(title)'")
-                        print("   Start: \(startDate)")
-                        print("   End: \(hasEndTime ? String(describing: endDate) : "none")")
-                        print("   Category: \(category.rawValue)")
-                        print("   Is editing: \(isEditing)")
-                        
                         if isEditing, let id = eventId {
-                            print("   Deleting old event: \(id)")
                             viewModel.deleteEvent(eventId: id)
                         }
-                        
+                        let calendar = Calendar.current
+                        let startDate = calendar.date(
+                            bySettingHour: calendar.component(.hour, from: startTime),
+                            minute: calendar.component(.minute, from: startTime),
+                            second: 0,
+                            of: eventDate
+                        ) ?? eventDate
+                        let finalEndDate: Date?
+                        if hasEndTime {
+                            let endOnSameDay = calendar.date(
+                                bySettingHour: calendar.component(.hour, from: endTime),
+                                minute: calendar.component(.minute, from: endTime),
+                                second: 0,
+                                of: eventDate
+                            ) ?? startDate.addingTimeInterval(3600)
+                            finalEndDate = endOnSameDay > startDate ? endOnSameDay : startDate.addingTimeInterval(3600)
+                        } else {
+                            finalEndDate = nil
+                        }
                         let event = CalendarEvent(
                             title: title,
                             description: description,
                             startDate: startDate,
-                            endDate: hasEndTime ? endDate : nil,
+                            endDate: finalEndDate,
                             category: category
                         )
                         
@@ -1007,9 +1035,11 @@ struct AddEventView: View {
             } message: {
                 Text(L10n.deleteEventMessage())
             }
-            .onChange(of: startDate) { _, newValue in
-                if hasEndTime && endDate <= newValue {
-                    endDate = newValue.addingTimeInterval(3600)
+            .onChange(of: eventDate) { _, newValue in
+                if hasEndTime {
+                    let calendar = Calendar.current
+                    let endComponents = calendar.dateComponents([.hour, .minute], from: endTime)
+                    endTime = calendar.date(bySettingHour: endComponents.hour ?? 0, minute: endComponents.minute ?? 0, second: 0, of: newValue) ?? newValue.addingTimeInterval(3600)
                 }
             }
         }

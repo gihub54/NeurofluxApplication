@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AICoachView: View {
     @ObservedObject var viewModel: AICoachViewModel
+    var onOpenMoreMenu: (() -> Void)?
     @ObservedObject var subscriptionManager = SubscriptionManager.shared
     @Environment(\.appTheme) private var theme
     @State private var scrollProxy: ScrollViewProxy?
@@ -9,127 +10,176 @@ struct AICoachView: View {
     @State private var showScrollToTop = false
     @State private var scrollOffset: CGFloat = 0
     @State private var showingPersonalitySettings = false
+    @State private var showingAIConsent = false
+    @State private var pendingQuickReplyText: String?
+    @State private var scrolledMessageID: UUID?
     
     private var screenBackground: Color {
         theme.backgroundColor ?? Color(uiColor: .systemBackground)
     }
     
     var body: some View {
-        NavigationView {
-            ZStack(alignment: .top) {
-                screenBackground
-                    .ignoresSafeArea(.all)
-                
-                VStack(spacing: 0) {
-                    // Usage banner
-                    if subscriptionManager.remainingChatMessages() <= 5 {
-                        usageBanner
+        VStack(spacing: 0) {
+            if subscriptionManager.remainingChatMessages() <= 5 {
+                usageBanner
+            }
+
+            ScrollViewReader { proxy in
+                ScrollView {
+                    GeometryReader { geometry in
+                        Color.clear.preference(
+                            key: ChatScrollOffsetPreferenceKey.self,
+                            value: geometry.frame(in: .named("chatScroll")).minY
+                        )
                     }
-                    ScrollViewReader { proxy in
-                        ScrollView {
-                            GeometryReader { geometry in
-                                Color.clear.preference(
-                                    key: ChatScrollOffsetPreferenceKey.self,
-                                    value: geometry.frame(in: .named("chatScroll")).minY
-                                )
-                            }
-                            .frame(height: 0)
-                            
-                            VStack(spacing: 16) {
-                                ForEach(viewModel.messages) { message in
-                                    MessageBubble(message: message)
-                                        .id(message.id)
-                                }
-                                
-                                if viewModel.isTyping {
-                                    TypingIndicator()
-                                }
-                            }
-                            .padding()
+                    .frame(height: 0)
+
+                    LazyVStack(spacing: 16) {
+                        ForEach(viewModel.messages) { message in
+                            MessageBubble(message: message)
+                                .id(message.id)
                         }
-                        .coordinateSpace(name: "chatScroll")
-                        .onPreferenceChange(ChatScrollOffsetPreferenceKey.self) { value in
-                            scrollOffset = value
-                            showScrollToTop = value < -150
-                        }
-                        .onAppear {
-                            scrollProxy = proxy
-                        }
-                        .onChange(of: viewModel.messages.count) { _, _ in
-                            if let lastMessage = viewModel.messages.last {
-                                withAnimation {
-                                    proxy.scrollTo(lastMessage.id, anchor: .bottom)
-                                }
-                            }
-                        }
-                        .onChange(of: viewModel.messages.last?.content ?? "") { _, _ in
-                            if let lastMessage = viewModel.messages.last {
-                                proxy.scrollTo(lastMessage.id, anchor: .bottom)
-                            }
+
+                        if viewModel.isTyping {
+                            TypingIndicator()
+                                .id("typing-indicator")
                         }
                     }
-                    .background(Color.clear)
-                
-                    if !viewModel.quickReplies.isEmpty && !viewModel.hasUserMessages {
-                        Rectangle()
-                            .fill(theme.accentColor ?? Color.blue)
-                            .frame(height: 1)
-                            .opacity(0.5)
-                        quickRepliesSection
-                    }
-                    
-                    VStack(spacing: 0) {
-                        inputSection
-                    }
-                    .padding(.bottom, 80)
-                    .background(inputStripBackground)
+                    .padding()
+                    .scrollTargetLayout()
                 }
-                .navigationTitle(L10n.aiCoach())
-                .toolbar {
-                    if subscriptionManager.currentTier == .premium {
-                        ToolbarItem(placement: .navigationBarTrailing) {
-                            Button(action: {
-                                showingPersonalitySettings = true
-                            }) {
-                                Image(systemName: "slider.horizontal.3")
-                                    .font(.system(size: 18))
-                            }
+                .coordinateSpace(name: "chatScroll")
+                .scrollPosition(id: $scrolledMessageID, anchor: .bottom)
+                .scrollDismissesKeyboard(.interactively)
+                .scrollContentBackground(.hidden)
+                .onPreferenceChange(ChatScrollOffsetPreferenceKey.self) { value in
+                    scrollOffset = value
+                    showScrollToTop = value < -150
+                }
+                .onAppear {
+                    scrollProxy = proxy
+                    restoreOrScrollToBottom(using: proxy)
+                }
+                .onDisappear {
+                    if let scrolledMessageID {
+                        viewModel.savedScrollMessageId = scrolledMessageID
+                    }
+                }
+                .onChange(of: scrolledMessageID) { _, newValue in
+                    if let newValue {
+                        viewModel.savedScrollMessageId = newValue
+                    }
+                }
+                .onChange(of: viewModel.messages.count) { _, _ in
+                    if let lastMessage = viewModel.messages.last {
+                        withAnimation {
+                            scrolledMessageID = lastMessage.id
+                            proxy.scrollTo(lastMessage.id, anchor: .bottom)
                         }
                     }
                 }
-                .sheet(isPresented: $showingPaywall) {
-                    PaywallView(reason: L10n.paywallAICoachReason())
+                .onChange(of: viewModel.messages.last?.content ?? "") { _, _ in
+                    if let lastMessage = viewModel.messages.last {
+                        scrolledMessageID = lastMessage.id
+                        proxy.scrollTo(lastMessage.id, anchor: .bottom)
+                    }
                 }
-                .sheet(isPresented: $showingPersonalitySettings) {
-                    AIPersonalitySettingsView(viewModel: viewModel)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            if !viewModel.quickReplies.isEmpty && !viewModel.hasUserMessages {
+                Rectangle()
+                    .fill(Color.gray.opacity(0.3))
+                    .frame(height: 0.5)
+                quickRepliesSection
+            }
+
+            inputSection
+                .background(inputStripBackground)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(screenBackground)
+        .overlay(alignment: .top) {
+            if showScrollToTop {
+                let accent = theme.accentColor ?? .blue
+                Button(action: {
+                    if let firstMessage = viewModel.messages.first {
+                        withAnimation {
+                            scrollProxy?.scrollTo(firstMessage.id, anchor: .top)
+                        }
+                    }
+                }) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.up")
+                            .font(.caption)
+                        Text(L10n.scrollToTop())
+                            .font(.caption)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(accent.opacity(0.9))
+                    .foregroundColor(.white)
+                    .cornerRadius(16)
+                    .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
                 }
-                
-                if showScrollToTop {
-                    let accent = theme.accentColor ?? .blue
+                .buttonStyle(.plain)
+                .padding(.top, 8)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .navigationTitle(L10n.aiCoach())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
+                if subscriptionManager.currentTier == .premium {
                     Button(action: {
-                        if let firstMessage = viewModel.messages.first {
-                            withAnimation {
-                                scrollProxy?.scrollTo(firstMessage.id, anchor: .top)
-                            }
-                        }
+                        showingPersonalitySettings = true
                     }) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "arrow.up")
-                                .font(.caption)
-                            Text(L10n.scrollToTop())
-                                .font(.caption)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(accent.opacity(0.9))
-                        .foregroundColor(.white)
-                        .cornerRadius(16)
-                        .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 20))
+                            .foregroundStyle(.primary)
                     }
-                    .buttonStyle(.plain)
-                    .padding(.top, 8)
-                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
+                if let onOpenMoreMenu {
+                    MoreMenuButton(action: onOpenMoreMenu)
+                }
+            }
+        }
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView(reason: L10n.paywallAICoachReason())
+        }
+        .sheet(isPresented: $showingPersonalitySettings) {
+            AIPersonalitySettingsView(viewModel: viewModel)
+        }
+        .overlay {
+            if showingAIConsent {
+                AIConsentSheet(isPresented: $showingAIConsent, onAccept: {
+                    if let text = pendingQuickReplyText {
+                        viewModel.sendMessage(text)
+                        pendingQuickReplyText = nil
+                    } else {
+                        viewModel.sendMessage()
+                    }
+                })
+            }
+        }
+    }
+
+    private func restoreOrScrollToBottom(using proxy: ScrollViewProxy) {
+        DispatchQueue.main.async {
+            if viewModel.scrollToBottomOnAppear {
+                if let lastMessage = viewModel.messages.last {
+                    scrolledMessageID = lastMessage.id
+                    proxy.scrollTo(lastMessage.id, anchor: .bottom)
+                }
+                viewModel.scrollToBottomOnAppear = false
+            } else if let savedId = viewModel.savedScrollMessageId,
+                      viewModel.messages.contains(where: { $0.id == savedId }) {
+                scrolledMessageID = savedId
+                proxy.scrollTo(savedId, anchor: .center)
+            } else if let lastMessage = viewModel.messages.last {
+                scrolledMessageID = lastMessage.id
+                proxy.scrollTo(lastMessage.id, anchor: .bottom)
             }
         }
     }
@@ -165,6 +215,12 @@ struct AICoachView: View {
             HStack(spacing: 12) {
                 ForEach(viewModel.quickReplies) { reply in
                     Button(action: {
+                        if !AIConsentManager.hasConsented {
+                            pendingQuickReplyText = reply.text
+                            KeyboardDismisser.dismiss()
+                            showingAIConsent = true
+                            return
+                        }
                         viewModel.selectQuickReply(reply)
                     }) {
                         HStack(spacing: 8) {
@@ -202,10 +258,6 @@ struct AICoachView: View {
         theme.backgroundColor ?? theme.sectionBackgroundColor ?? Color(uiColor: .tertiarySystemFill)
     }
     
-    private var inputStripBorderColor: Color {
-        theme.accentColor ?? .blue
-    }
-    
     private var inputSection: some View {
         HStack(spacing: 12) {
             ZStack(alignment: .leading) {
@@ -237,6 +289,11 @@ struct AICoachView: View {
             }
             
             Button(action: {
+                if !AIConsentManager.hasConsented {
+                    KeyboardDismisser.dismiss()
+                    showingAIConsent = true
+                    return
+                }
                 if viewModel.canSendMessage() {
                     viewModel.sendMessage()
                 } else {
@@ -253,12 +310,12 @@ struct AICoachView: View {
                     )
             }
         }
-        .padding()
+                        .padding()
         .background(inputStripBackground)
         .overlay(alignment: .top) {
             Rectangle()
-                .frame(height: 1)
-                .foregroundStyle(inputStripBorderColor.opacity(0.5))
+                .frame(height: 0.5)
+                .foregroundStyle(Color.gray.opacity(0.3))
         }
     }
 }
@@ -267,6 +324,10 @@ struct MessageBubble: View {
     let message: ChatMessage
     @Environment(\.appTheme) private var theme
     
+    private var isSwedish: Bool {
+        (UserDefaults.standard.string(forKey: "app_language") ?? "sv") == "sv"
+    }
+    
     var body: some View {
         HStack {
             if message.role == .user {
@@ -274,7 +335,7 @@ struct MessageBubble: View {
             }
             
             VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 4) {
-                Text(message.content)
+                messageContent
                     .font(.body)
                     .padding(12)
                     .background(bubbleColor)
@@ -293,6 +354,15 @@ struct MessageBubble: View {
         }
     }
     
+    @ViewBuilder
+    private var messageContent: some View {
+        if message.role == .user {
+            Text(message.content)
+        } else {
+            StructuredAssistantMessageView(content: message.content, isSwedish: isSwedish)
+        }
+    }
+    
     private var bubbleColor: Color {
         if message.role == .user {
             return theme.accentColor ?? .blue
@@ -304,6 +374,328 @@ struct MessageBubble: View {
         let formatter = DateFormatter()
         formatter.timeStyle = .short
         return formatter.string(from: date)
+    }
+}
+
+struct StructuredAssistantMessageView: View {
+    let content: String
+    let isSwedish: Bool
+
+    private var parsed: AssistantMessageFormatter.ParsedMessage {
+        AssistantMessageFormatter.parse(content)
+    }
+
+    var body: some View {
+        let message = parsed
+        // Fallback: plain markdown when there aren't multiple tips to structure.
+        if message.tips.count < 2 {
+            SourceAwareMessageView(content: content, isSwedish: isSwedish)
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                if let intro = message.intro {
+                    Text(intro)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if message.intro != nil {
+                    Divider()
+                }
+
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(message.tips) { tip in
+                        tipRow(tip)
+                    }
+                }
+
+                if message.outro != nil {
+                    Divider()
+                }
+
+                if let outro = message.outro {
+                    Text(outro)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func tipRow(_ tip: AssistantMessageFormatter.ParsedTip) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text("•")
+                .fontWeight(.semibold)
+            VStack(alignment: .leading, spacing: 4) {
+                (
+                    Text(tip.title + (tip.title.hasSuffix(":") ? "" : ":") + " ")
+                        .fontWeight(.semibold)
+                    + Text(tip.body)
+                )
+                .fixedSize(horizontal: false, vertical: true)
+
+                if let source = tip.source {
+                    Link(
+                        isSwedish
+                            ? "Källa: \(source.title(isSwedish: true))"
+                            : "Source: \(source.title(isSwedish: false))",
+                        destination: source.url
+                    )
+                    .font(.footnote)
+                }
+            }
+        }
+    }
+}
+
+/// Parses AI coach text into intro / tips / outro without relying on Markdown line breaks.
+enum AssistantMessageFormatter {
+    struct ParsedTip: Identifiable {
+        let id = UUID()
+        let title: String
+        let body: String
+        let source: HealthSource?
+    }
+
+    struct ParsedMessage {
+        var intro: String?
+        var tips: [ParsedTip]
+        var outro: String?
+    }
+
+    static func normalize(_ raw: String) -> String {
+        var text = raw
+        text = text.replacingOccurrences(
+            of: #"\.([A-ZÅÄÖ])"#,
+            with: ". $1",
+            options: .regularExpression
+        )
+        // **Title: ** → **Title:**
+        text = text.replacingOccurrences(
+            of: #"\*\*([^*\n]{2,120}?):\s*\*\*"#,
+            with: "**$1:**",
+            options: .regularExpression
+        )
+        text = text.replacingOccurrences(
+            of: #"(\S)(\[SOURCE:)"#,
+            with: "$1 $2",
+            options: .regularExpression
+        )
+        text = text.replacingOccurrences(
+            of: #"(\[SOURCE:[a-z0-9_]+\])(\S)"#,
+            with: "$1 $2",
+            options: .regularExpression
+        )
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    static func parse(_ raw: String) -> ParsedMessage {
+        let text = normalize(raw)
+        let pattern = #"\*\*([^*\n]{2,120}):\*\*"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else {
+            return ParsedMessage(intro: text, tips: [], outro: nil)
+        }
+
+        let ns = text as NSString
+        let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+
+        // Also accept **Title** – style tips if colon style wasn't found enough times.
+        let dashPattern = #"\*\*([^*\n]{2,120})\*\*\s*[–—-]\s*"#
+        let dashRegex = try? NSRegularExpression(pattern: dashPattern)
+        let effectiveMatches: [NSTextCheckingResult]
+        let titleGroup: Int
+        if matches.count >= 2 {
+            effectiveMatches = matches
+            titleGroup = 1
+        } else if let dashRegex {
+            let dashMatches = dashRegex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+            guard dashMatches.count >= 2 else {
+                return ParsedMessage(intro: text, tips: [], outro: nil)
+            }
+            effectiveMatches = dashMatches
+            titleGroup = 1
+        } else {
+            return ParsedMessage(intro: text, tips: [], outro: nil)
+        }
+
+        let starts = effectiveMatches.compactMap { Range($0.range, in: text)?.lowerBound }
+        guard let firstTip = starts.first else {
+            return ParsedMessage(intro: text, tips: [], outro: nil)
+        }
+
+        let intro = String(text[text.startIndex..<firstTip])
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanedIntro = Self.cleanListArtifacts(intro)
+
+        var tips: [ParsedTip] = []
+        var outro: String?
+
+        for (index, match) in effectiveMatches.enumerated() {
+            guard let fullRange = Range(match.range, in: text),
+                  let titleRange = Range(match.range(at: titleGroup), in: text) else { continue }
+
+            let segmentEnd = index + 1 < starts.count ? starts[index + 1] : text.endIndex
+            let title = String(text[titleRange]).trimmingCharacters(in: .whitespacesAndNewlines)
+            var body = String(text[fullRange.upperBound..<segmentEnd])
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+
+            var source: HealthSource?
+            let citations = HealthTipBank.resolveCitations(in: body, isSwedish: true)
+            if let first = citations.first {
+                source = first.source
+                body = body.replacingOccurrences(
+                    of: #"\s*\[SOURCE:[a-z0-9_]+\]\s*"#,
+                    with: " ",
+                    options: .regularExpression
+                )
+            }
+
+            body = Self.cleanListArtifacts(body)
+
+            if index == effectiveMatches.count - 1 {
+                if let sep = body.range(of: "\n\n") {
+                    outro = String(body[sep.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
+                    body = String(body[..<sep.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+                } else if let glued = splitTrailingOutro(from: body) {
+                    body = glued.tipBody
+                    outro = glued.outro
+                }
+                body = Self.cleanListArtifacts(body)
+                outro = outro.map { Self.cleanListArtifacts($0) }
+            }
+
+            tips.append(ParsedTip(title: title, body: body, source: source))
+        }
+
+        return ParsedMessage(
+            intro: cleanedIntro.isEmpty ? nil : cleanedIntro,
+            tips: tips,
+            outro: (outro?.isEmpty == false) ? outro : nil
+        )
+    }
+
+    /// Strips leftover markdown list markers (`-`, `*`) the model inserts around tips.
+    private static func cleanListArtifacts(_ text: String) -> String {
+        var result = text
+        result = result.replacingOccurrences(
+            of: #"^\s*[-*•]\s+"#,
+            with: "",
+            options: .regularExpression
+        )
+        result = result.replacingOccurrences(
+            of: #"\s*[-*•]\s*$"#,
+            with: "",
+            options: .regularExpression
+        )
+        result = result.replacingOccurrences(
+            of: #"\n\s*[-*•]\s*\n"#,
+            with: "\n",
+            options: .regularExpression
+        )
+        result = result.replacingOccurrences(
+            of: #"\n\s*[-*•]\s*$"#,
+            with: "",
+            options: .regularExpression
+        )
+        result = result.replacingOccurrences(
+            of: #"\s+[-*•]\s+(?=\[SOURCE:)"#,
+            with: " ",
+            options: .regularExpression
+        )
+        // "clarity. -" or "manageable -" left before a source/next tip
+        result = result.replacingOccurrences(
+            of: #"\s+[-*•](\s|$)"#,
+            with: "$1",
+            options: .regularExpression
+        )
+        return result.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func splitTrailingOutro(from body: String) -> (tipBody: String, outro: String)? {
+        let starters = [
+            "Building ", "Additionally", "Also,", "If you", "Remember",
+            "It's also", "It is also", "It's great", "Premium "
+        ]
+        for starter in starters {
+            if let range = body.range(of: starter), range.lowerBound > body.startIndex {
+                let tipBody = String(body[..<range.lowerBound])
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                let outro = String(body[range.lowerBound...])
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                if tipBody.count > 10, outro.count > 20 {
+                    return (tipBody, outro)
+                }
+            }
+        }
+        return nil
+    }
+
+    // Kept for post-stream cleanup in the view model.
+    static func displayBlocks(from raw: String) -> [String] {
+        let message = parse(raw)
+        var parts: [String] = []
+        if let intro = message.intro { parts.append(intro) }
+        if !message.tips.isEmpty {
+            let list = message.tips.map { tip in
+                var line = "- **\(tip.title):** \(tip.body)"
+                if let source = tip.source {
+                    line += " [SOURCE:\(source.id)]"
+                }
+                return line
+            }.joined(separator: "\n")
+            parts.append(list)
+        }
+        if let outro = message.outro { parts.append(outro) }
+        return parts.isEmpty ? [normalize(raw)] : parts
+    }
+}
+
+struct SourceAwareMessageView: View {
+    let content: String
+    let isSwedish: Bool
+    
+    var body: some View {
+        Text(attributedContent)
+    }
+    
+    private var attributedContent: AttributedString {
+        let prepared = AssistantMessageFormatter.normalize(content)
+        let markdown = contentWithResolvedCitations(in: prepared)
+        var options = AttributedString.MarkdownParsingOptions()
+        options.interpretedSyntax = .full
+        if let parsed = try? AttributedString(markdown: markdown, options: options) {
+            return parsed
+        }
+        options.interpretedSyntax = .inlineOnlyPreservingWhitespace
+        return (try? AttributedString(markdown: markdown, options: options))
+            ?? AttributedString(prepared)
+    }
+
+    private func contentWithResolvedCitations(in prepared: String) -> String {
+        let citations = HealthTipBank.resolveCitations(in: prepared, isSwedish: isSwedish)
+        guard !citations.isEmpty else { return prepared }
+
+        var result = ""
+        var lastEnd = prepared.startIndex
+
+        for (range, source) in citations {
+            result += prepared[lastEnd..<range.lowerBound]
+            if let last = result.last, !last.isWhitespace, last != "\n" {
+                result += " "
+            }
+            let label = isSwedish
+                ? "Källa: \(source.title(isSwedish: true))"
+                : "Source: \(source.title(isSwedish: false))"
+            result += "[\(label)](\(source.url.absoluteString))"
+            lastEnd = range.upperBound
+            while lastEnd < prepared.endIndex,
+                  prepared[lastEnd] == " " || prepared[lastEnd] == "\t" {
+                lastEnd = prepared.index(after: lastEnd)
+            }
+            if lastEnd < prepared.endIndex, prepared[lastEnd] != "\n" {
+                result += " "
+            }
+        }
+        result += prepared[lastEnd..<prepared.endIndex]
+        return result
     }
 }
 

@@ -126,6 +126,7 @@ final class SoundsViewModel: ObservableObject {
     
     private func playFromFile(url: URL) {
         do {
+            try configurePlaybackSession()
             audioPlayer = try AVAudioPlayer(contentsOf: url)
             audioPlayer?.numberOfLoops = -1 // Loop indefinitely
             audioPlayer?.volume = Float(volume)
@@ -177,8 +178,7 @@ final class SoundsViewModel: ObservableObject {
     
     private func playBufferWithEngine(buffer: AVAudioPCMBuffer) {
         do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-            try AVAudioSession.sharedInstance().setActive(true)
+            try configurePlaybackSession()
         } catch {
             print("AVAudioSession setup failed: \(error)")
             return
@@ -235,6 +235,12 @@ final class SoundsViewModel: ObservableObject {
         playBufferWithEngine(buffer: buffer)
     }
     
+    
+    private func configurePlaybackSession() throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback, mode: .default, options: [])
+        try session.setActive(true)
+    }
     
     private func generateWhiteNoise(data: UnsafeMutablePointer<Float>, frameCount: Int) {
         generatePinkNoise(data: data, frameCount: frameCount)

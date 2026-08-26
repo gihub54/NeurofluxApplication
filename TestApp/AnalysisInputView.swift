@@ -6,6 +6,7 @@ struct AnalysisInputView: View {
     @Environment(\.appTheme) private var theme
     @State private var showingPaywall = false
     @State private var paywallReason: String?
+    @State private var showingAIConsent = false
     
     private var screenBackground: Color {
         theme.backgroundColor ?? Color(uiColor: .systemGroupedBackground)
@@ -34,6 +35,7 @@ struct AnalysisInputView: View {
                     }
                     .padding()
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle(L10n.shareYourThoughts())
             .toolbar {
@@ -45,6 +47,18 @@ struct AnalysisInputView: View {
             }
             .sheet(isPresented: $showingPaywall) {
                 PaywallView(reason: paywallReason)
+            }
+            .overlay {
+                if showingAIConsent {
+                    AIConsentSheet(isPresented: $showingAIConsent, onAccept: {
+                        Task {
+                            await viewModel.analyzeProblems()
+                            if viewModel.currentAnalysis != nil {
+                                await MainActor.run { dismiss() }
+                            }
+                        }
+                    })
+                }
             }
         }
     }
@@ -115,15 +129,17 @@ struct AnalysisInputView: View {
     
     private var analyzeButton: some View {
         Button(action: {
-            // Check if user can perform analysis
             let (canAnalyze, reason) = viewModel.canPerformAnalysis()
-            
             if !canAnalyze {
                 paywallReason = reason
                 showingPaywall = true
                 return
             }
-            
+            if !AIConsentManager.hasConsented {
+                KeyboardDismisser.dismiss()
+                showingAIConsent = true
+                return
+            }
             Task {
                 await viewModel.analyzeProblems()
                 if viewModel.currentAnalysis != nil {

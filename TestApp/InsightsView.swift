@@ -2,6 +2,7 @@ import SwiftUI
 
 struct InsightsView: View {
     @ObservedObject var viewModel: InsightsViewModel
+    var onOpenMoreMenu: (() -> Void)?
     @Environment(\.appTheme) private var theme
     @State private var fadingOutAdjustmentId: UUID?
     
@@ -12,21 +13,25 @@ struct InsightsView: View {
     }
     
     var body: some View {
-        NavigationView {
-            ZStack {
-                screenBackground
-                    .ignoresSafeArea()
-                ScrollView {
-                    VStack(spacing: 32) {
-                        stressPatternInsightsSection
-                        actionableTipsSection
-                        lifeBlockAdjustmentsSection
-                    }
-                    .padding()
-                    .padding(.bottom, 80)
+        ScrollView {
+            VStack(spacing: 32) {
+                stressPatternInsightsSection
+                actionableTipsSection
+                lifeBlockAdjustmentsSection
+            }
+            .padding()
+        }
+        .scrollContentBackground(.hidden)
+        .tabScreenContent(background: screenBackground)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .navigationTitle(L10n.insights())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let onOpenMoreMenu {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    MoreMenuButton(action: onOpenMoreMenu)
                 }
             }
-            .navigationTitle(L10n.insights())
         }
         .onAppear {
             viewModel.refresh()
@@ -43,8 +48,12 @@ struct InsightsView: View {
                     .fontWeight(.bold)
             }
             
-            ForEach(viewModel.stressInsights) { insight in
-                InsightCard(insight: insight)
+            if viewModel.stressInsights.isEmpty {
+                placeholderCard(message: L10n.insightsPlaceholder())
+            } else {
+                ForEach(viewModel.stressInsights) { insight in
+                    InsightCard(insight: insight)
+                }
             }
         }
     }
@@ -59,8 +68,12 @@ struct InsightsView: View {
                     .fontWeight(.bold)
             }
             
-            ForEach(viewModel.actionableTips) { tip in
-                ActionableTipCard(tip: tip)
+            if viewModel.actionableTips.isEmpty {
+                placeholderCard(message: L10n.actionableTipsPlaceholder())
+            } else {
+                ForEach(viewModel.actionableTips) { tip in
+                    ActionableTipCard(tip: tip)
+                }
             }
         }
     }
@@ -91,6 +104,18 @@ struct InsightsView: View {
                 )
             }
         }
+    }
+    
+    private func placeholderCard(message: String) -> some View {
+        let boxBackground = theme.sectionBackgroundColor ?? theme.cardBackgroundColor ?? Color(uiColor: .secondarySystemBackground)
+        return Text(message)
+            .font(.body)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(boxBackground)
+            .cornerRadius(12)
     }
 }
 
@@ -179,6 +204,10 @@ struct LifeBlockAdjustmentCard: View {
     let onApply: () -> Void
     @Environment(\.appTheme) private var theme
     
+    private var isSwedish: Bool {
+        (UserDefaults.standard.string(forKey: "app_language") ?? "sv") == "sv"
+    }
+    
     private var boxBackground: Color {
         theme.sectionBackgroundColor ?? theme.cardBackgroundColor ?? Color(uiColor: .secondarySystemBackground)
     }
@@ -255,17 +284,32 @@ struct LifeBlockAdjustmentCard: View {
                 Text(L10n.actionStepsLabel())
                     .font(.headline)
                 
-                ForEach(Array(adjustment.actionSteps.enumerated()), id: \.offset) { index, step in
-                    HStack(alignment: .top, spacing: 8) {
-                        Text("\(index + 1).")
-                            .fontWeight(.semibold)
-                            .foregroundColor(categoryColor)
+                ForEach(Array(adjustment.actionSteps.enumerated()), id: \.element.id) { index, step in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .top, spacing: 8) {
+                            Text("\(index + 1).")
+                                .fontWeight(.semibold)
+                                .foregroundColor(categoryColor)
+                            
+                            Text(step.text)
+                                .font(.body)
+                                .foregroundStyle(.primary)
+                            
+                            Spacer(minLength: 0)
+                        }
                         
-                        Text(step)
-                            .font(.body)
-                            .foregroundStyle(.primary)
-                        
-                        Spacer(minLength: 0)
+                        if let sourceId = step.sourceId, let source = HealthTipBank.source(byId: sourceId) {
+                            Link(destination: source.url) {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "link")
+                                        .font(.caption2)
+                                    Text(isSwedish ? "Källa: \(source.title(isSwedish: true))" : "Source: \(source.title(isSwedish: false))")
+                                        .font(.caption)
+                                }
+                                .foregroundColor(categoryColor.opacity(0.9))
+                            }
+                            .padding(.leading, 24)
+                        }
                     }
                 }
             }

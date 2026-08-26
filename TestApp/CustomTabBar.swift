@@ -407,6 +407,7 @@ struct TransparentBlurView: UIViewRepresentable {
 struct CustomTabView<Content: View>: View {
     @Binding var selectedTab: Int
     let tabs: [TabItem]
+    var isKeyboardVisible: Bool = false
     @ViewBuilder let content: (Int) -> Content
     
     var body: some View {
@@ -415,10 +416,11 @@ struct CustomTabView<Content: View>: View {
                 // Content
                 TabContent(selectedTab: selectedTab, content: content)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .ignoresSafeArea(.keyboard, edges: .bottom)
                 
-                // Custom Tab Bar
-                CustomTabBar(selectedTab: $selectedTab, tabs: tabs)
+                // Custom Tab Bar – hidden when keyboard is visible
+                if !isKeyboardVisible {
+                    CustomTabBar(selectedTab: $selectedTab, tabs: tabs)
+                }
             }
         }
     }

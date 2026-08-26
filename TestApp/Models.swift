@@ -6,12 +6,16 @@ struct SuggestionWithFeedback: Identifiable, Codable {
     var text: String
     var feedback: SuggestionFeedback?
     var isArchived: Bool
+    var sourceId: String?
+    var tipId: String?
     
-    init(id: UUID = UUID(), text: String, feedback: SuggestionFeedback? = nil, isArchived: Bool = false) {
+    init(id: UUID = UUID(), text: String, feedback: SuggestionFeedback? = nil, isArchived: Bool = false, sourceId: String? = nil, tipId: String? = nil) {
         self.id = id
         self.text = text
         self.feedback = feedback
         self.isArchived = isArchived
+        self.sourceId = sourceId
+        self.tipId = tipId
     }
 }
 

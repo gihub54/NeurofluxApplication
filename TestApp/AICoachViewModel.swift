@@ -34,6 +34,11 @@ final class AICoachViewModel: ObservableObject {
     @Published var quickReplies: [QuickReply] = []
     @Published var userMemory: AICoachMemory = AICoachMemory()
     @Published var personality: AICoachPersonality = AICoachPersonality()
+
+    /// After a cold launch, scroll chat to the latest message once.
+    var scrollToBottomOnAppear = true
+    /// Message to restore when returning to this tab without killing the app.
+    var savedScrollMessageId: UUID?
     
     var hasUserMessages: Bool {
         messages.contains { $0.role == .user }
@@ -158,6 +163,7 @@ final class AICoachViewModel: ObservableObject {
         let isPremium = SubscriptionManager.shared.currentTier == .premium
         
         let systemPrompt: String
+        let tipsSection = buildTipsSectionForPrompt()
         
         if isPremium {
             let directnessGuidance = getDirectnessGuidance()
@@ -183,6 +189,19 @@ final class AICoachViewModel: ObservableObject {
             - Empathy level: \(empathyGuidance)
             - Response detail: \(detailGuidance)
             
+            \(tipsSection)
+            
+            FORMATTING (use sparingly — this is a mobile chat):
+            - Prefer short paragraphs
+            - CRITICAL: When giving 2+ tips, you MUST use a markdown bullet list with a real newline before each dash, like:
+              - **Tip name:** explanation. [SOURCE:id]
+            - Bold tips must look exactly like **Tip name:** (colon inside the bold, no space before closing **)
+            - Never put multiple tips on the same line. Never write "Intro:Tip one Tip two".
+            - Put [SOURCE:…] on the same bullet line as that tip, with spaces around it
+            - Use numbered lists (1. 2. 3.) only for sequential steps
+            - Use **bold** for tip names only
+            - Do not use headings (#), tables, horizontal rules, or code blocks
+            
             GUIDELINES:
             - Reference specific data points naturally (e.g., "I notice your Social Interaction score is 4/10")
             - Connect calendar events to potential stress patterns
@@ -203,8 +222,19 @@ final class AICoachViewModel: ObservableObject {
             User's current life aspects:
         \(context)
         
-        Provide helpful, actionable advice. Keep responses concise (2-3 paragraphs max).
-        Focus on practical steps and emotional support.
+        \(tipsSection)
+            
+            Provide helpful, actionable advice. Keep responses concise (2-3 paragraphs max).
+            Focus on practical steps and emotional support.
+            
+            FORMATTING (use sparingly — this is a mobile chat):
+            - Prefer short paragraphs
+            - CRITICAL: When giving 2+ tips, you MUST use a markdown bullet list with a real newline before each dash:
+              - **Tip name:** explanation. [SOURCE:id]
+            - Never put multiple tips on the same line
+            - Put [SOURCE:…] on the same bullet line, with spaces around it
+            - Use numbered lists for sequential steps
+            - Do not use headings (#), tables, horizontal rules, or code blocks
             
             Note: This is the free tier. Gently mention that Premium unlocks deeper integration 
             with their journal, calendar, and personalized memory if relevant to the conversation.
@@ -250,6 +280,13 @@ final class AICoachViewModel: ObservableObject {
                     }
                 }
             }
+
+            if let lastIndex = messages.indices.last,
+               messages[lastIndex].role == .assistant {
+                messages[lastIndex].content = AssistantMessageFormatter.normalize(
+                    messages[lastIndex].content
+                )
+            }
             
             saveMessages()
             
@@ -274,6 +311,27 @@ final class AICoachViewModel: ObservableObject {
             return "IMPORTANT: You must respond in Swedish. Write all your messages in Swedish."
         }
         return "Respond in English."
+    }
+    
+    private func buildTipsSectionForPrompt() -> String {
+        let isSwedish = (UserDefaults.standard.string(forKey: "app_language") ?? "sv") == "sv"
+        return """
+            APPROVED HEALTH RECOMMENDATIONS (CRITICAL):
+            When giving health, wellness, or self-care recommendations, you MUST use ONLY the tips below.
+            - Base your advice strictly on these approved tips – stay close to the source text.
+            - You may paraphrase slightly to fit the conversation, but do not invent new recommendations.
+            - After each concrete recommendation, append the exact citation on the same line: [SOURCE:sourceId]
+            - For empathy, clarifying questions, or general support, citations are not required.
+            
+            Approved tips (use the [SOURCE:...] ID as shown):
+            \(HealthTipBank.allTipsForPrompt(isSwedish: isSwedish))
+            
+            Example:
+            Here are a few things you can try:
+
+            - Prova att gå en kort promenad – det kan förbättra humöret. [SOURCE:who_physical]
+            - Ta korta pauser under dagen. [SOURCE:cdc_mental]
+            """
     }
     
     private func buildContext() -> String {
@@ -415,11 +473,11 @@ final class AICoachViewModel: ObservableObject {
     private func getDetailGuidance() -> String {
         switch personality.detailLevel {
         case 1...3:
-            return "Keep responses brief and to the point (1-2 paragraphs)."
+            return "Keep responses brief (1-2 short paragraphs). Use a short bullet list only when listing concrete tips."
         case 4...6:
-            return "Provide moderate detail (2-3 paragraphs) with clear structure."
+            return "Provide moderate detail (2-3 paragraphs). Use bullets or numbered steps when it improves clarity."
         case 7...10:
-            return "Give thorough, in-depth responses (3-5 paragraphs) with comprehensive analysis."
+            return "Give thorough responses (3-5 paragraphs). Structure with short paragraphs; use lists for actionable steps."
         default:
             return "Provide moderate detail."
         }

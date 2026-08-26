@@ -2,19 +2,21 @@ import SwiftUI
 
 struct DailyJournalView: View {
     @ObservedObject var viewModel: DailyJournalViewModel
+    var onOpenMoreMenu: (() -> Void)?
     @Environment(\.appTheme) private var theme
     @State private var showingAddEntry = false
     @State private var editingEntry: DailyEntry?
     
     // MARK: - Padding (adjust to change bottom padding)
-    private let scrollBottomPadding: CGFloat = 60
+    private let scrollBottomPadding: CGFloat = 0
     
-    init(viewModel: DailyJournalViewModel? = nil) {
+    init(viewModel: DailyJournalViewModel? = nil, onOpenMoreMenu: (() -> Void)? = nil) {
         if let vm = viewModel {
             self.viewModel = vm
         } else {
             self.viewModel = DailyJournalViewModel()
         }
+        self.onOpenMoreMenu = onOpenMoreMenu
     }
     
     private var screenBackground: Color {
@@ -26,41 +28,42 @@ struct DailyJournalView: View {
     }
     
     var body: some View {
-        NavigationView {
-            ZStack {
-                screenBackground
-                    .ignoresSafeArea()
-                ScrollView {
-                    VStack(spacing: 24) {
-                        if !viewModel.entries.isEmpty {
-                            statsSection
-                            entriesSection
-                        } else {
-                            emptyStateView
-                        }
-                    }
-                    .padding()
-                    .padding(.bottom, scrollBottomPadding)
+        ScrollView {
+            VStack(spacing: 24) {
+                if !viewModel.entries.isEmpty {
+                    statsSection
+                    entriesSection
+                } else {
+                    emptyStateView
                 }
             }
-            .compositingGroup()
-            .navigationTitle(L10n.dailyJournal())
-            .toolbar {
-                ToolbarItem(placement: .automatic) {
-                    Button(action: {
-                        showingAddEntry = true
-                    }) {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title3)
-                    }
+            .padding()
+        }
+        .scrollContentBackground(.hidden)
+        .tabScreenContent(background: screenBackground)
+        .compositingGroup()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .navigationTitle(L10n.dailyJournal())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
+                Button(action: {
+                    showingAddEntry = true
+                }) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.primary)
+                }
+                if let onOpenMoreMenu {
+                    MoreMenuButton(action: onOpenMoreMenu)
                 }
             }
-            .sheet(isPresented: $showingAddEntry) {
-                AddEntryView(viewModel: viewModel)
-            }
-            .sheet(item: $editingEntry) { entry in
-                EditEntryView(viewModel: viewModel, entry: entry)
-            }
+        }
+        .sheet(isPresented: $showingAddEntry) {
+            AddEntryView(viewModel: viewModel)
+        }
+        .sheet(item: $editingEntry) { entry in
+            EditEntryView(viewModel: viewModel, entry: entry)
         }
     }
     

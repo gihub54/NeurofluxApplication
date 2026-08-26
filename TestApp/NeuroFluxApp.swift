@@ -9,22 +9,37 @@ import SwiftUI
 
 @main
 struct NeuroFluxApp: App {
-    @AppStorage("appearance_mode") private var appearanceMode: String = "system"
-    
     init() {
+        AppLanguage.migrateExistingUsersIfNeeded()
+
         // Check subscription status on app launch
         Task {
             await SubscriptionManager.shared.checkSubscriptionStatus()
         }
     }
-    
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .preferredColorScheme(colorScheme)
+            AppRootView()
         }
     }
-    
+}
+
+private struct AppRootView: View {
+    @AppStorage("has_selected_language") private var hasSelectedLanguage = false
+    @AppStorage("appearance_mode") private var appearanceMode: String = "system"
+
+    var body: some View {
+        Group {
+            if hasSelectedLanguage {
+                ContentView()
+            } else {
+                LanguageOnboardingView()
+            }
+        }
+        .preferredColorScheme(colorScheme)
+    }
+
     private var colorScheme: ColorScheme? {
         switch appearanceMode {
         case "light":

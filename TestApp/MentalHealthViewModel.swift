@@ -137,38 +137,44 @@ final class MentalHealthViewModel: ObservableObject {
         }
     }
     
-    func requestNextSuggestionsBatch(aspectId: UUID) async -> (steps: [String], whyThisChange: String, suggestedScore: Double)? {
+    func requestNextSuggestionsBatch(aspectId: UUID) async -> (steps: [String], tips: [HealthTip], whyThisChange: String, suggestedScore: Double)? {
         guard let aspectIndex = lifeAspects.firstIndex(where: { $0.id == aspectId }) else { return nil }
         let aspect = lifeAspects[aspectIndex]
-        let prompt = createNextBatchPrompt(aspect: aspect)
         
-        do {
-            let messages = [LLMMessage(role: "user", content: prompt)]
-            let stream = try client.streamChat(messages: messages)
-            var fullResponse = ""
-            for try await delta in stream {
-                fullResponse += delta
-            }
-            return parseNextBatchResponse(fullResponse, currentScore: aspect.score)
-        } catch {
-            errorMessage = "Kunde inte hämta nya förslag: \(error.localizedDescription)"
-            return nil
-        }
+        let shownTipIds = Set(aspect.suggestions.compactMap { $0.tipId })
+        let tips = HealthTipBank.randomTips(for: aspect.category, count: 3, excludingTipIds: shownTipIds, isSwedish: isSwedishForTips)
+        
+        guard !tips.isEmpty else { return nil }
+        
+        let isSwedish = isSwedishForTips
+        let steps = tips.map { $0.text(isSwedish: isSwedish) }
+        let whyThisChange = isSwedish
+            ? "Dessa förslag kommer från evidensbaserade källor och kan hjälpa dig att ta nästa steg."
+            : "These suggestions come from evidence-based sources and can help you take the next step."
+        let suggestedScore = min(aspect.score + 1, 10)
+        
+        return (steps, tips, whyThisChange, suggestedScore)
+    }
+    
+    private var isSwedishForTips: Bool {
+        (UserDefaults.standard.string(forKey: "app_language") ?? "sv") == "sv"
     }
     
     private func createNextBatchPrompt(aspect: LifeAspect) -> String {
         let context = currentAnalysis.map { "Overall context: \($0.overallSummary)" } ?? ""
         let previousSteps = aspect.suggestions.prefix(5).map(\.text).joined(separator: "\n- ")
         return """
-        You are a mental health assistant. The user has just applied the current suggestions for one life area. Generate a NEW set of 2-3 personalized next steps for the SAME area, so they can continue improving after about a day.
+        You are a mental health assistant. The user has updated their self-assessed score for one life area. Generate a set of 2-3 personalized suggestions for the SAME area.
+        
+        IMPORTANT: If the score is low (1-5), give basic, foundational steps – it is fine to suggest simpler or similar steps again. If the score is higher (6-10), give more advanced next steps.
         
         \(context)
         
         Life area: \(aspect.title) (\(aspect.category.rawValue))
         Description: \(aspect.description)
-        Current score (after applying): \(Int(aspect.score))/10
+        Current score: \(Int(aspect.score))/10
         
-        Previous suggestions they applied:
+        Previous suggestions (for context – user may need similar basic steps again if they lowered their score):
         - \(previousSteps)
         
         Respond in this EXACT format (use the same language as the summary above for WHY_THIS_CHANGE and SUGGESTIONS):
@@ -218,47 +224,49 @@ final class MentalHealthViewModel: ObservableObject {
         guard let aspectIndex = lifeAspects.firstIndex(where: { $0.id == aspectId }) else { return }
         
         let aspect = lifeAspects[aspectIndex]
-        let prompt = createNewSuggestionsPrompt(aspect: aspect, userFeedback: userFeedback)
+        let shownTipIds = Set(aspect.suggestions.compactMap { $0.tipId })
+        let tips = HealthTipBank.randomTips(for: aspect.category, count: 3, excludingTipIds: shownTipIds, isSwedish: isSwedishForTips)
         
-        do {
-            let messages = [LLMMessage(role: "user", content: prompt)]
-            let stream = try client.streamChat(messages: messages)
-            
-            var fullResponse = ""
-            for try await delta in stream {
-                fullResponse += delta
-            }
-            
-            let newSuggestions = parseNewSuggestions(fullResponse)
-            
-            for suggestionText in newSuggestions {
-                let suggestion = SuggestionWithFeedback(text: suggestionText)
-                lifeAspects[aspectIndex].suggestions.insert(suggestion, at: 0)
-            }
-            
-            if var analysis = currentAnalysis {
-                analysis = MentalHealthAnalysis(
-                    userInput: analysis.userInput,
-                    aspects: lifeAspects,
-                    overallSummary: analysis.overallSummary,
-                    createdAt: analysis.createdAt,
-                    stressInsights: analysis.stressInsights,
-                    practicalTips: analysis.practicalTips,
-                    whyChangesByCategory: analysis.whyChangesByCategory
-                )
-                currentAnalysis = analysis
-                saveAnalysis()
-            }
-            
-        } catch {
-            errorMessage = "Failed to generate new suggestions: \(error.localizedDescription)"
+        for tip in tips {
+            let suggestion = SuggestionWithFeedback(text: tip.text(isSwedish: isSwedishForTips), sourceId: tip.sourceId, tipId: tip.id)
+            lifeAspects[aspectIndex].suggestions.insert(suggestion, at: 0)
         }
+        
+        if var analysis = currentAnalysis {
+            analysis = MentalHealthAnalysis(
+                userInput: analysis.userInput,
+                aspects: lifeAspects,
+                overallSummary: analysis.overallSummary,
+                createdAt: analysis.createdAt,
+                stressInsights: analysis.stressInsights,
+                practicalTips: analysis.practicalTips,
+                whyChangesByCategory: analysis.whyChangesByCategory
+            )
+            currentAnalysis = analysis
+            saveAnalysis()
+        }
+        
+        NotificationCenter.default.post(name: MentalHealthViewModel.analysisDidUpdateNotification, object: nil)
     }
     
     func replaceSuggestionsForAspect(aspectId: UUID, with texts: [String]) {
+        replaceSuggestionsForAspect(aspectId: aspectId, with: texts.map { (text: $0, sourceId: nil as String?, tipId: nil as String?) })
+    }
+    
+    func replaceSuggestionsForAspect(aspectId: UUID, with tips: [HealthTip]) {
+        let isSwedish = (UserDefaults.standard.string(forKey: "app_language") ?? "sv") == "sv"
+        let suggestions = tips.map { tip in
+            (text: tip.text(isSwedish: isSwedish), sourceId: tip.sourceId, tipId: tip.id)
+        }
+        replaceSuggestionsForAspect(aspectId: aspectId, with: suggestions)
+    }
+    
+    private func replaceSuggestionsForAspect(aspectId: UUID, with suggestions: [(text: String, sourceId: String?, tipId: String?)]) {
         guard let aspectIndex = lifeAspects.firstIndex(where: { $0.id == aspectId }) else { return }
         
-        let newSuggestions = texts.map { SuggestionWithFeedback(text: $0) }
+        let newSuggestions = suggestions.map { s in
+            SuggestionWithFeedback(text: s.text, sourceId: s.sourceId, tipId: s.tipId)
+        }
         lifeAspects[aspectIndex].suggestions = newSuggestions
         
         if var analysis = currentAnalysis {
@@ -831,8 +839,10 @@ final class MentalHealthViewModel: ObservableObject {
         let category = mapCategory(categoryStr)
         let title = sanitizeTitle(rawTitle, category: category)
         
-        let suggestionTexts = suggestions.isEmpty ? ["Focus on this area", "Take small steps", "Be patient with yourself"] : suggestions
-        let suggestionObjects = suggestionTexts.map { SuggestionWithFeedback(text: $0) }
+        let tips = HealthTipBank.randomTips(for: category, count: 3, excludingTipIds: [], isSwedish: isSwedishForTips)
+        let suggestionObjects = tips.map { tip in
+            SuggestionWithFeedback(text: tip.text(isSwedish: isSwedishForTips), sourceId: tip.sourceId, tipId: tip.id)
+        }
         
         return LifeAspect(
             title: title,
@@ -881,21 +891,28 @@ final class MentalHealthViewModel: ObservableObject {
     }
     
     private func createFallbackAspects(userInput: String) -> [LifeAspect] {
-        // Use varied scores instead of all 5.0 to avoid the appearance of a glitch
-        let allAspects = [
-            LifeAspect(title: "Social Connections", description: "Your level of social interaction", score: 6.0, suggestions: [SuggestionWithFeedback(text: "Reach out to one person today")], category: .socialInteraction),
-            LifeAspect(title: "Hobbies", description: "Engaging in enjoyable activities", score: 4.0, suggestions: [SuggestionWithFeedback(text: "Dedicate 15 minutes to a hobby")], category: .hobbiesActivities),
-            LifeAspect(title: "Daily Routine", description: "Structure and consistency in your day", score: 5.0, suggestions: [SuggestionWithFeedback(text: "Set a consistent wake-up time")], category: .routine),
-            LifeAspect(title: "Health & Diet", description: "Nutrition and health habits", score: 7.0, suggestions: [SuggestionWithFeedback(text: "Plan one healthy meal")], category: .healthNutrition),
-            LifeAspect(title: "Learning", description: "Education and personal growth", score: 6.0, suggestions: [SuggestionWithFeedback(text: "Read for 10 minutes daily")], category: .education),
-            LifeAspect(title: "Exercise", description: "Physical activity and movement", score: 5.0, suggestions: [SuggestionWithFeedback(text: "Take a short walk")], category: .physicalActivity),
-            LifeAspect(title: "Creativity", description: "Creative expression and outlets", score: 4.0, suggestions: [SuggestionWithFeedback(text: "Try a creative activity")], category: .creativeOutlet),
-            LifeAspect(title: "Self-Care", description: "Basic hygiene and personal care", score: 7.0, suggestions: [SuggestionWithFeedback(text: "Maintain daily hygiene routine")], category: .basicSelfCare),
-            LifeAspect(title: "Goals", description: "Planning for the future", score: 5.0, suggestions: [SuggestionWithFeedback(text: "Write down one goal")], category: .futurePlanning),
-            LifeAspect(title: "Living Environment", description: "Your physical living space", score: 6.0, suggestions: [SuggestionWithFeedback(text: "Tidy one area of your space")], category: .livingSpace)
+        let isSwedish = isSwedishForTips
+        let categories: [(String, String, Double, LifeAspect.Category)] = [
+            ("Social Connections", "Your level of social interaction", 6.0, .socialInteraction),
+            ("Hobbies", "Engaging in enjoyable activities", 4.0, .hobbiesActivities),
+            ("Daily Routine", "Structure and consistency in your day", 5.0, .routine),
+            ("Health & Diet", "Nutrition and health habits", 7.0, .healthNutrition),
+            ("Learning", "Education and personal growth", 6.0, .education),
+            ("Exercise", "Physical activity and movement", 5.0, .physicalActivity),
+            ("Creativity", "Creative expression and outlets", 4.0, .creativeOutlet),
+            ("Self-Care", "Basic hygiene and personal care", 7.0, .basicSelfCare),
+            ("Goals", "Planning for the future", 5.0, .futurePlanning),
+            ("Living Environment", "Your physical living space", 6.0, .livingSpace)
         ]
         
-        // Limit to subscription tier
+        let allAspects = categories.map { title, description, score, category in
+            let tips = HealthTipBank.randomTips(for: category, count: 3, excludingTipIds: [], isSwedish: isSwedish)
+            let suggestions = tips.map { tip in
+                SuggestionWithFeedback(text: tip.text(isSwedish: isSwedish), sourceId: tip.sourceId, tipId: tip.id)
+            }
+            return LifeAspect(title: title, description: description, score: score, suggestions: suggestions, category: category)
+        }
+        
         let maxBlocks = SubscriptionManager.shared.currentTier.maxLifeBlocks
         return Array(allAspects.prefix(maxBlocks))
     }

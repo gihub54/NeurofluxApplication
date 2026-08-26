@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SoundsView: View {
-    @StateObject private var viewModel = SoundsViewModel()
+    @ObservedObject var viewModel: SoundsViewModel
     @ObservedObject var subscriptionManager = SubscriptionManager.shared
     @Environment(\.appTheme) private var theme
     @Environment(\.showingSounds) private var showingSounds
@@ -283,7 +283,7 @@ struct SoundCard: View {
 }
 
 #Preview {
-    SoundsView()
+    SoundsView(viewModel: SoundsViewModel())
 }
 
 

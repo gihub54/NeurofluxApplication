@@ -7,13 +7,14 @@ struct LifeAspectsView: View {
     @State private var showingAnalysisInput = false
     @State private var isSummaryExpanded = false
     var onOpenCalendarToDate: ((Date) -> Void)?
+    var onOpenMoreMenu: (() -> Void)?
     
     // MARK: - Padding (adjust these to change spacing)
-    private let scrollBottomPadding: CGFloat = 80
+    private let scrollBottomPadding: CGFloat = 0
     private let gridSpacing: CGFloat = 16
     private let cardSpacing: CGFloat = 15
     
-    init(viewModel: MentalHealthViewModel, calendarVM: CalendarViewModel? = nil, onOpenCalendarToDate: ((Date) -> Void)? = nil) {
+    init(viewModel: MentalHealthViewModel, calendarVM: CalendarViewModel? = nil, onOpenCalendarToDate: ((Date) -> Void)? = nil, onOpenMoreMenu: (() -> Void)? = nil) {
         self.viewModel = viewModel
         if let vm = calendarVM {
             self.calendarVM = vm
@@ -21,6 +22,7 @@ struct LifeAspectsView: View {
             self.calendarVM = CalendarViewModel()
         }
         self.onOpenCalendarToDate = onOpenCalendarToDate
+        self.onOpenMoreMenu = onOpenMoreMenu
     }
     
     let columns = [
@@ -33,43 +35,45 @@ struct LifeAspectsView: View {
     }
     
     var body: some View {
-        NavigationView {
-            ZStack {
-                screenBackground
-                    .ignoresSafeArea()
-                ScrollView {
-                    VStack(spacing: 24) {
-                        if let analysis = viewModel.currentAnalysis {
-                            if !calendarVM.upcomingEvents().isEmpty {
-                                upcomingEventsWidget
-                            }
-                            
-                            overallSummarySection(analysis)
-                            aspectsGrid
-                        } else {
-                            emptyStateView
-                        }
+        ScrollView {
+            VStack(spacing: 24) {
+                if let analysis = viewModel.currentAnalysis {
+                    if !calendarVM.upcomingEvents().isEmpty {
+                        upcomingEventsWidget
                     }
-                    .padding()
-                    .padding(.bottom, scrollBottomPadding)
+
+                    overallSummarySection(analysis)
+                    aspectsGrid
+                } else {
+                    emptyStateView
                 }
             }
-            .navigationTitle(L10n.lifeAspects())
-            .toolbar {
-                ToolbarItem(placement: .automatic) {
-                    if viewModel.currentAnalysis != nil {
-                        Button(action: {
-                            showingAnalysisInput = true
-                        }) {
-                            Image(systemName: "arrow.clockwise")
-                        }
+            .padding()
+        }
+        .scrollContentBackground(.hidden)
+        .tabScreenContent(background: screenBackground)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .navigationTitle(L10n.lifeAspects())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                if viewModel.currentAnalysis != nil {
+                    Button(action: {
+                        showingAnalysisInput = true
+                    }) {
+                        Image(systemName: "arrow.clockwise")
                     }
                 }
             }
-            .sheet(isPresented: $showingAnalysisInput) {
-                AnalysisInputView(viewModel: viewModel)
-                    .themedView(theme)
+            if let onOpenMoreMenu {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    MoreMenuButton(action: onOpenMoreMenu)
+                }
             }
+        }
+        .sheet(isPresented: $showingAnalysisInput) {
+            AnalysisInputView(viewModel: viewModel)
+                .themedView(theme)
         }
     }
     

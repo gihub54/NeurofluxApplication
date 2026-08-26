@@ -3,20 +3,65 @@ import Foundation
 enum AppLanguage: String, CaseIterable {
     case en = "en"
     case sv = "sv"
-    
+
+    private static let languageKey = "app_language"
+    private static let hasSelectedKey = "has_selected_language"
+
     static var current: AppLanguage {
-        let raw = UserDefaults.standard.string(forKey: "app_language") ?? "sv"
+        let raw = UserDefaults.standard.string(forKey: languageKey) ?? "sv"
         return AppLanguage(rawValue: raw) ?? .sv
     }
-    
-    static func set(_ lang: AppLanguage) {
-        UserDefaults.standard.set(lang.rawValue, forKey: "app_language")
+
+    static var hasSelectedLanguage: Bool {
+        UserDefaults.standard.bool(forKey: hasSelectedKey)
     }
-    
+
+    static var suggestedFromDevice: AppLanguage {
+        let code = Locale.current.language.languageCode?.identifier ?? "en"
+        return code.hasPrefix("sv") ? .sv : .en
+    }
+
+    static func completeOnboarding(with lang: AppLanguage) {
+        UserDefaults.standard.set(lang.rawValue, forKey: languageKey)
+        UserDefaults.standard.set(true, forKey: hasSelectedKey)
+    }
+
+    static func migrateExistingUsersIfNeeded() {
+        guard !hasSelectedLanguage else { return }
+
+        let dataKeys = [
+            "mental_health_analysis",
+            "daily_journal_entries",
+            "ai_coach_messages",
+            "calendar_events",
+            "ai_coach_memory"
+        ]
+        if dataKeys.contains(where: { UserDefaults.standard.data(forKey: $0) != nil }) {
+            UserDefaults.standard.set(true, forKey: hasSelectedKey)
+            return
+        }
+
+        if AIConsentManager.hasConsented {
+            UserDefaults.standard.set(true, forKey: hasSelectedKey)
+        }
+    }
+
+    static func set(_ lang: AppLanguage) {
+        UserDefaults.standard.set(lang.rawValue, forKey: languageKey)
+        UserDefaults.standard.set(true, forKey: hasSelectedKey)
+    }
+
     var displayName: String {
         switch self {
         case .en: return "English"
         case .sv: return "Svenska"
+        }
+    }
+
+    var flagEmoji: String {
+        switch self {
+        case .en: return "🇬🇧"
+        case .sv: return "🇸🇪"
         }
     }
 }
@@ -90,7 +135,9 @@ enum L10n {
     
     static func calendarMenu() -> String { isSwedish ? "Kalender" : "Calendar" }
     static func soundsMenu() -> String { isSwedish ? "Ljud" : "Sounds" }
+    static func soundsMenuSubtitle() -> String { isSwedish ? "Lugnande ljud" : "Calming sounds" }
     static func settingsMenu() -> String { isSwedish ? "Inställningar" : "Settings" }
+    static func settingsMenuSubtitle() -> String { isSwedish ? "Språk, tema m.m." : "Language, theme & more" }
     static func dailyJournal() -> String { isSwedish ? "Dagbok" : "Journal" }
     static func sevenDayAverage() -> String { isSwedish ? "7-dagars snitt" : "7-Day Average" }
     static func theme() -> String { isSwedish ? "Tema" : "Theme" }
@@ -154,6 +201,8 @@ enum L10n {
     static func hapticFeedback() -> String { isSwedish ? "Haptisk feedback" : "Haptic Feedback" }
     static func version() -> String { isSwedish ? "Version" : "Version" }
     static func about() -> String { isSwedish ? "Om" : "About" }
+    static func privacyPolicy() -> String { isSwedish ? "Integritetspolicy" : "Privacy Policy" }
+    static func termsOfUse() -> String { isSwedish ? "Användarvillkor" : "Terms of Use (EULA)" }
     static func settingsTitle() -> String { isSwedish ? "Inställningar" : "Settings" }
     static func messagesRemainingToday(_ count: Int) -> String { isSwedish ? "\(count) meddelanden kvar idag" : "\(count) messages remaining today" }
     static func messageLimitReached() -> String { isSwedish ? "Meddelandegräns nådd" : "Message limit reached" }
@@ -167,7 +216,7 @@ enum L10n {
     static func actionSteps() -> String { isSwedish ? "Åtgärdsförslag" : "Action Steps" }
     static func shareThoughtsEmpty() -> String { isSwedish ? "Dela dina tankar och låt AI hjälpa dig förstå olika aspekter av din mentala hälsa" : "Share your thoughts and let AI help you understand different aspects of your mental health" }
     
-    static func startYourDailyJournal() -> String { isSwedish ? "Påbörja din dagliga dagbok" : "Start Your Daily Journal" }
+    static func startYourDailyJournal() -> String { isSwedish ? "Påbörja din dagbok" : "Start Your Journal" }
     static func trackMoodThoughts() -> String { isSwedish ? "Logga humör och tankar varje dag för att bättre förstå din mentala hälsa" : "Track your mood and thoughts daily to better understand your mental health journey" }
     static func addFirstEntry() -> String { isSwedish ? "Lägg till första inlägg" : "Add First Entry" }
     static func trend() -> String { isSwedish ? "Trend" : "Trend" }
@@ -192,7 +241,8 @@ enum L10n {
     static func descriptionOptional() -> String { isSwedish ? "Beskrivning (valfritt)" : "Description (Optional)" }
     static func category() -> String { isSwedish ? "Kategori" : "Category" }
     static func dateAndTime() -> String { isSwedish ? "Datum och tid" : "Date & Time" }
-    static func start() -> String { isSwedish ? "Start" : "Start" }
+    static func eventDate() -> String { isSwedish ? "Datum" : "Date" }
+    static func start() -> String { isSwedish ? "Starttid" : "Start time" }
     static func end() -> String { isSwedish ? "Slut" : "End" }
     static func hasEndTime() -> String { isSwedish ? "Har sluttid" : "Has end time" }
     static func newEvent() -> String { isSwedish ? "Ny händelse" : "New Event" }
@@ -221,7 +271,9 @@ enum L10n {
     }
     
     static func stressPatternInsights() -> String { isSwedish ? "Stressmönster-insikter" : "Stress Pattern Insights" }
+    static func insightsPlaceholder() -> String { isSwedish ? "Beskriv din vardag och hur du mår under Livsaspekter, så genererar vi personliga insikter åt dig." : "Describe your daily life and how you feel in Life Aspects to generate personalized insights." }
     static func actionableTips() -> String { isSwedish ? "Praktiska tips" : "Actionable Tips" }
+    static func actionableTipsPlaceholder() -> String { isSwedish ? "Beskriv din vardag och hur du mår under Livsaspekter, så genererar vi personliga tips åt dig." : "Describe your daily life and how you feel in Life Aspects to generate personalized tips for you." }
     static func suggestedLifeBlockAdjustments() -> String { isSwedish ? "Föreslagna justeringar av livsblock" : "Suggested Life Block Adjustments" }
     static func insightNumber(_ n: Int) -> String { isSwedish ? "Insikt #\(n)" : "Insight #\(n)" }
     static func currentLabel() -> String { isSwedish ? "Nuvarande" : "Current" }
@@ -363,6 +415,32 @@ enum L10n {
     static func noPurchasesToRestore() -> String { isSwedish ? "Inga köp att återställa" : "No purchases found to restore" }
     static func paywallSoundsReason() -> String { isSwedish ? "Uppgradera för att låsa upp alla lugnande ljud och binaurala toner" : "Upgrade to unlock all calming sounds and binaural beats" }
     static func paywallAICoachReason() -> String { isSwedish ? "Uppgradera för att skicka fler meddelanden med AI Coach" : "Upgrade to send more messages with AI Coach" }
+
+    static func aiDataConsentTitle() -> String { isSwedish ? "Dataanvändning för AI-funktioner" : "Data Use for AI Features" }
+    static func aiDataConsentSubtitle() -> String {
+        isSwedish
+            ? "Vi behöver ditt samtycke innan något skickas till AI-tjänster."
+            : "We need your permission before anything is sent to AI services."
+    }
+    static func aiDataConsentWhatTitle() -> String { isSwedish ? "Vad skickas?" : "What is sent?" }
+    static func aiDataConsentWhatBody() -> String {
+        isSwedish
+            ? "Texter du skriver i analys, dagbok och AI-chatt."
+            : "Text you enter in analysis, journal, and AI chat."
+    }
+    static func aiDataConsentWhoTitle() -> String { isSwedish ? "Vart skickas det?" : "Where does it go?" }
+    static func aiDataConsentWhoBody() -> String {
+        isSwedish
+            ? "Till vår server och till OpenAI för att leverera analys och AI-coach."
+            : "To our server and to OpenAI to provide analysis and AI coach."
+    }
+    static func aiDataConsentBody() -> String {
+        isSwedish
+            ? "Vi skickar data (texter du skriver i analys, dagbok och chatt) till vår server och till OpenAI för att ge dig analys och AI-coach. Vi behöver ditt samtycke innan något skickas."
+            : "We send data (text you enter in analysis, journal, and chat) to our server and to OpenAI to provide analysis and AI coach. We need your permission before sending anything."
+    }
+    static func aiDataConsentReadMore() -> String { isSwedish ? "Läs mer i vår " : "Read more in our " }
+    static func aiDataConsentAccept() -> String { isSwedish ? "Jag godkänner" : "I understand and accept" }
 
     static func aiCoachWelcomeMessage() -> String {
         if isSwedish {

@@ -16,25 +16,15 @@ struct ContentView: View {
     @StateObject private var soundsVM = SoundsViewModel()
     
     @State private var selectedTab = 0
-    @State private var previousTab = 0
     @State private var showingMoreMenu = false
-    @State private var showingCalendar = false
     @State private var calendarOpenToDate: Date?
     @State private var showingSounds = false
     @State private var showingSettings = false
     @AppStorage("appearance_mode") private var appearanceMode = "system"
     @AppStorage("app_language") private var appLanguage = "sv"
     @Environment(\.scenePhase) private var scenePhase
-
-    private var tabItems: [TabItem] {
-        [
-            TabItem(id: 0, title: L10n.lifeAspects(), iconName: "heart.text.square.fill"),
-            TabItem(id: 1, title: L10n.insights(), iconName: "chart.line.uptrend.xyaxis"),
-            TabItem(id: 2, title: L10n.journal(), iconName: "book.pages.fill"),
-            TabItem(id: 3, title: L10n.aiCoach(), iconName: "message.fill"),
-            TabItem(id: 4, title: L10n.more(), iconName: "ellipsis.circle.fill")
-        ]
-    }
+    @Environment(\.colorScheme) private var rootColorScheme
+    @State private var isKeyboardVisible = false
 
     init() {
         let mentalHealthVM = MentalHealthViewModel()
@@ -52,195 +42,157 @@ struct ContentView: View {
         ))
     }
     
-    /// When More (tab 4) is selected, we still show the previous tab's content.
-    /// Using this ensures we render the SAME view instance, so scroll position and state are preserved.
-    private var effectiveContentTab: Int {
-        selectedTab == 4 ? previousTab : selectedTab
+    private var tabAccentUIColor: UIColor {
+        let accent = AppTheme.theme(withId: appearanceMode).accentColor ?? .blue
+        return UIColor(accent)
     }
 
     var body: some View {
         ZStack {
-            CustomTabView(selectedTab: $selectedTab, tabs: tabItems) { _ in
-                // Always render the same structure keyed by effectiveContentTab.
-                // All 4 views stay in the hierarchy; we only show one. This preserves view identity
-                // so tapping More does not create a new LifeAspectsView etc. and reset the page.
-                MainTabContent(
-                    effectiveTab: effectiveContentTab,
-                    mentalHealthVM: mentalHealthVM,
-                    insightsVM: insightsVM,
-                    journalVM: journalVM,
-                    aiCoachVM: aiCoachVM,
-                    calendarVM: calendarVM,
-                    calendarOpenToDate: $calendarOpenToDate,
-                    showingCalendar: $showingCalendar
-                )
-                .id(appLanguage)
-            }
-            .onChange(of: selectedTab) { oldValue, newValue in
-                if newValue == 4 {
-                    if !showingCalendar && !showingSounds {
+            NativeTabBarContainer(
+                selectedTab: $selectedTab,
+                calendarOpenToDate: $calendarOpenToDate,
+                isKeyboardVisible: isKeyboardVisible,
+                accentColor: tabAccentUIColor,
+                theme: AppTheme.theme(withId: appearanceMode),
+                mentalHealthVM: mentalHealthVM,
+                insightsVM: insightsVM,
+                journalVM: journalVM,
+                aiCoachVM: aiCoachVM,
+                calendarVM: calendarVM,
+                onOpenCalendarToDate: { date in
+                    calendarOpenToDate = date
+                    selectedTab = 4
+                },
+                onOpenMoreMenu: {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
                         showingMoreMenu = true
                     }
-                } else {
-                    if showingMoreMenu {
-                        showingMoreMenu = false
-                    }
-                    previousTab = newValue
                 }
-            }
-            .themedView(AppTheme.theme(withId: appearanceMode))
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea()
+            .id("\(appLanguage)-\(appearanceMode)")
             .preferredColorScheme(AppTheme.theme(withId: appearanceMode).colorScheme)
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                withAnimation(.easeOut(duration: 0.25)) { isKeyboardVisible = true }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                withAnimation(.easeOut(duration: 0.25)) { isKeyboardVisible = false }
+            }
             .onChange(of: scenePhase) { _, newPhase in
                 if newPhase == .background,
                    UserDefaults.standard.bool(forKey: "ai_coach_clear_chat_on_app_close") {
                     aiCoachVM.clearConversationHistory()
                 }
             }
-            
+
             if showingMoreMenu {
-                ZStack {
-                    // Overlay only covers content area – leaves tab bar tappable so user can tap any tab to go there and close menu
-                    Color.black.opacity(0.001)
-                        .ignoresSafeArea()
-                        .contentShape(Rectangle())
-                        .padding(.bottom, 100)
-                        .onTapGesture {
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                showingMoreMenu = false
-                                selectedTab = previousTab
-                            }
+                Color.black.opacity(0.35)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .onTapGesture {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            showingMoreMenu = false
                         }
-                    
-                    VStack {
+                    }
+
+                VStack {
+                    HStack {
                         Spacer()
-                        HStack {
-                            Spacer()
-                            MorePopupMenu(
-                                accentColor: AppTheme.theme(withId: appearanceMode).accentColor ?? .blue,
-                                cardBackground: AppTheme.theme(withId: appearanceMode).sectionBackgroundColor ?? AppTheme.theme(withId: appearanceMode).cardBackgroundColor,
-                                onCalendar: {
-                                    withAnimation(.easeInOut(duration: 0.2)) {
-                                        showingMoreMenu = false
-                                    }
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                                        showingCalendar = true
-                                    }
-                                },
-                                onSounds: {
-                                    withAnimation(.easeInOut(duration: 0.2)) {
-                                        showingMoreMenu = false
-                                    }
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                                        showingSounds = true
-                                    }
-                                },
-                                onSettings: {
-                                    withAnimation(.easeInOut(duration: 0.2)) {
-                                        showingMoreMenu = false
-                                    }
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                                        showingSettings = true
-                                        // Keep selectedTab at 4 (More) just like Calendar and Sounds
-                                    }
+                        MorePopupMenu(
+                            accentColor: AppTheme.theme(withId: appearanceMode).accentColor ?? .blue,
+                            cardBackground: AppTheme.theme(withId: appearanceMode).sectionBackgroundColor
+                                ?? AppTheme.theme(withId: appearanceMode).cardBackgroundColor,
+                            onSounds: {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    showingMoreMenu = false
                                 }
-                            )
-                            .padding(.trailing, 16)
-                            .padding(.bottom, 52)
-                        }
-                    }
-                }
-                .transition(.opacity)
-                .allowsHitTesting(true)
-            }
-        }
-        .fullScreenCover(isPresented: $showingCalendar, onDismiss: {
-            selectedTab = previousTab
-            calendarOpenToDate = nil
-        }) {
-            CalendarViewWrapper(showingCalendar: $showingCalendar, initialDate: $calendarOpenToDate, viewModel: calendarVM)
-                .themedView(AppTheme.theme(withId: appearanceMode))
-        }
-        .fullScreenCover(isPresented: $showingSounds, onDismiss: {
-            selectedTab = previousTab
-        }) {
-            SoundsViewWrapper(showingSounds: $showingSounds)
-                .themedView(AppTheme.theme(withId: appearanceMode))
-        }
-        .sheet(isPresented: $showingSettings, onDismiss: {
-            selectedTab = previousTab
-        }) {
-            let settingsTheme = AppTheme.theme(withId: appearanceMode)
-            NavigationView {
-                SettingsView()
-                    .themedView(settingsTheme)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(L10n.done()) {
-                                showingSettings = false
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                                    showingSounds = true
+                                }
+                            },
+                            onSettings: {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    showingMoreMenu = false
+                                }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                                    showingSettings = true
+                                }
                             }
-                        }
+                        )
+                        .padding(.trailing, 12)
                     }
-            }
-            .tint(settingsTheme.accentColor ?? .blue)
-        }
-    }
-}
-
-// MARK: - Main Tab Content (preserves view identity when More is selected)
-struct MainTabContent: View {
-    let effectiveTab: Int
-    @ObservedObject var mentalHealthVM: MentalHealthViewModel
-    @ObservedObject var insightsVM: InsightsViewModel
-    @ObservedObject var journalVM: DailyJournalViewModel
-    @ObservedObject var aiCoachVM: AICoachViewModel
-    @ObservedObject var calendarVM: CalendarViewModel
-    @Binding var calendarOpenToDate: Date?
-    @Binding var showingCalendar: Bool
-
-    var body: some View {
-        ZStack {
-            LifeAspectsView(
-                viewModel: mentalHealthVM,
-                calendarVM: calendarVM,
-                onOpenCalendarToDate: { date in
-                    calendarOpenToDate = date
-                    showingCalendar = true
+                    .padding(.top, 52)
+                    Spacer()
                 }
-            )
-            .opacity(effectiveTab == 0 ? 1 : 0)
-            .allowsHitTesting(effectiveTab == 0)
-
-            InsightsView(viewModel: insightsVM)
-                .opacity(effectiveTab == 1 ? 1 : 0)
-                .allowsHitTesting(effectiveTab == 1)
-
-            DailyJournalView(viewModel: journalVM)
-                .opacity(effectiveTab == 2 ? 1 : 0)
-                .allowsHitTesting(effectiveTab == 2)
-
-            AICoachView(viewModel: aiCoachVM)
-                .opacity(effectiveTab == 3 ? 1 : 0)
-                .allowsHitTesting(effectiveTab == 3)
+                .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
+            }
+        }
+        .fullScreenCover(isPresented: $showingSounds) {
+            SoundsViewWrapper(showingSounds: $showingSounds, viewModel: soundsVM)
+                .themedView(AppTheme.theme(withId: appearanceMode))
+        }
+        .sheet(isPresented: $showingSettings) {
+            SettingsSheetContent(resolvedSystemColorScheme: rootColorScheme)
         }
     }
 }
 
-struct CalendarViewWrapper: View {
-    @Binding var showingCalendar: Bool
-    @Binding var initialDate: Date?
-    @ObservedObject var viewModel: CalendarViewModel
+// MARK: - Settings Sheet (reads theme from AppStorage so it updates when user changes picker)
+private struct SettingsSheetContent: View {
+    let resolvedSystemColorScheme: ColorScheme
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("appearance_mode") private var appearanceMode = "system"
+    
+    private var settingsTheme: AppTheme {
+        AppTheme.theme(withId: appearanceMode)
+    }
+    
+    private var effectiveColorScheme: ColorScheme {
+        settingsTheme.colorScheme ?? resolvedSystemColorScheme
+    }
+    
+    private var barButtonForeground: Color {
+        effectiveColorScheme == .dark ? Color.white : Color.primary
+    }
+    
+    private var navBarBackground: Color {
+        settingsTheme.backgroundColor ?? Color(uiColor: .systemBackground)
+    }
     
     var body: some View {
-        CalendarView(viewModel: viewModel, initialDate: $initialDate)
-            .environment(\.showingCalendar, $showingCalendar)
+        NavigationView {
+            SettingsView()
+                .themedView(settingsTheme)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(L10n.done()) {
+                            dismiss()
+                        }
+                        .fontWeight(.medium)
+                        .foregroundStyle(barButtonForeground)
+                    }
+                }
+        }
+        .tint(settingsTheme.accentColor ?? .blue)
+        .preferredColorScheme(settingsTheme.colorScheme ?? resolvedSystemColorScheme)
+        .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarBackground(navBarBackground, for: .navigationBar)
+        .id(appearanceMode)
+        .animation(.easeInOut(duration: 0.25), value: appearanceMode)
     }
 }
+
+// MARK: - Sounds Wrapper
 
 struct SoundsViewWrapper: View {
     @Binding var showingSounds: Bool
+    @ObservedObject var viewModel: SoundsViewModel
     
     var body: some View {
-        SoundsView()
+        SoundsView(viewModel: viewModel)
             .environment(\.showingSounds, $showingSounds)
     }
 }
@@ -248,7 +200,6 @@ struct SoundsViewWrapper: View {
 struct MorePopupMenu: View {
     var accentColor: Color = .blue
     var cardBackground: Color?
-    let onCalendar: () -> Void
     let onSounds: () -> Void
     let onSettings: () -> Void
     
@@ -256,82 +207,77 @@ struct MorePopupMenu: View {
         cardBackground ?? Color(uiColor: .systemBackground)
     }
     
-    private var menuBorderColor: Color {
-        cardBackground != nil ? accentColor.opacity(0.3) : Color.gray.opacity(0.2)
-    }
-    
     var body: some View {
-        VStack(spacing: 0) {
-            Button(action: onCalendar) {
-                HStack(spacing: 14) {
-                    Image(systemName: "calendar")
-                        .foregroundColor(.red)
-                        .frame(width: 24)
-                        .font(.system(size: 18))
-                    
-                    Text(L10n.calendarMenu())
-                        .foregroundColor(.primary)
-                        .font(.system(size: 16))
-                    
-                    Spacer()
-                }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
-                .contentShape(Rectangle())
-            }
-            
+        VStack(alignment: .leading, spacing: 0) {
+            menuRow(
+                icon: "waveform",
+                iconColor: accentColor,
+                title: L10n.soundsMenu(),
+                subtitle: L10n.soundsMenuSubtitle(),
+                action: onSounds
+            )
+
             Divider()
-                .padding(.horizontal, 18)
-            
-            Button(action: onSounds) {
-                HStack(spacing: 14) {
-                    Image(systemName: "waveform")
-                        .foregroundColor(accentColor)
-                        .frame(width: 24)
-                        .font(.system(size: 18))
-                    
-                    Text(L10n.soundsMenu())
-                        .foregroundColor(.primary)
-                        .font(.system(size: 16))
-                    
-                    Spacer()
-                }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
-                .contentShape(Rectangle())
-            }
-            
-            Divider()
-                .padding(.horizontal, 18)
-            
-            Button(action: onSettings) {
-                HStack(spacing: 14) {
-                    Image(systemName: "gearshape.fill")
-                        .foregroundColor(.gray)
-                        .frame(width: 24)
-                        .font(.system(size: 18))
-                    
-                    Text(L10n.settingsMenu())
-                        .foregroundColor(.primary)
-                        .font(.system(size: 16))
-                    
-                    Spacer()
-                }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
-                .contentShape(Rectangle())
-            }
+                .padding(.leading, 60)
+
+            menuRow(
+                icon: "gearshape.fill",
+                iconColor: .gray,
+                title: L10n.settingsMenu(),
+                subtitle: L10n.settingsMenuSubtitle(),
+                action: onSettings
+            )
         }
-        .frame(width: 200)
+        .frame(width: 260)
         .background(
-            menuBackgroundColor
-                .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: -2)
+            RoundedRectangle(cornerRadius: 18)
+                .fill(menuBackgroundColor)
+                .shadow(color: .black.opacity(0.18), radius: 20, y: 8)
         )
-        .cornerRadius(12)
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(menuBorderColor, lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: 18)
+                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
         )
+    }
+
+    private func menuRow(
+        icon: String,
+        iconColor: Color,
+        title: String,
+        subtitle: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(iconColor.opacity(0.14))
+                        .frame(width: 40, height: 40)
+                    Image(systemName: icon)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(iconColor)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.primary)
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -342,6 +288,7 @@ struct SettingsView: View {
     @AppStorage("haptic_feedback") private var hapticFeedback = true
     @ObservedObject var subscriptionManager = SubscriptionManager.shared
     @State private var showingPaywall = false
+    @State private var showingPrivacyPolicy = false
     @State private var refreshKey = UUID()
     
     private var currentTheme: AppTheme {
@@ -467,10 +414,21 @@ struct SettingsView: View {
             }
             
             Section {
+                Button(action: { showingPrivacyPolicy = true }) {
+                    HStack {
+                        Text(L10n.privacyPolicy())
+                        Spacer()
+                        Image(systemName: "doc.text")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .listRowBackground(settingsRowBackground)
+
                 HStack {
                     Text(L10n.version())
                     Spacer()
-                    Text("1.0.0")
+                    Text("1.2")
                         .foregroundStyle(.secondary)
                 }
                 .listRowBackground(settingsRowBackground)
@@ -487,6 +445,12 @@ struct SettingsView: View {
         .id(refreshKey)
         .sheet(isPresented: $showingPaywall) {
             PaywallView(reason: nil)
+        }
+        .sheet(isPresented: $showingPrivacyPolicy) {
+            PrivacyPolicyFullScreenView(
+                url: URL(string: "https://gihub54.github.io/neuroflux-privacy/")!,
+                onDismiss: { showingPrivacyPolicy = false }
+            )
         }
     }
 }
